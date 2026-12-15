@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OctoDo Partner Network – prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000; --white:#fff;
+  --g50:#F6F6F6; --g100:#EEEEEE; --g200:#E2E2E2; --g400:#AFAFAF; --g600:#6B6B6B; --g800:#333;
+  --green:#05A357; --green-bg:#E6F6EE;
+  --amber:#C27C0E; --amber-bg:#FFF3DC;
+  --red:#D1290F; --red-bg:#FDEBE8;
+  --blue:#276EF1; --blue-bg:#EAF1FE;
+  --tenant:#27AAE1;
+  --r:12px; --r-lg:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--black);background:var(--white);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+p{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{height:64px;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--g100);position:sticky;top:0;background:#fff;z-index:30}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.04em}
+.tenant{display:flex;align-items:center;gap:8px;background:var(--g50);border-radius:999px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600;border:0;cursor:pointer}
+.tenant i{width:10px;height:10px;border-radius:50%;background:var(--tenant)}
+.seg{display:flex;background:var(--g100);border-radius:999px;padding:4px;margin-left:auto}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--g800);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#000;color:#fff}
+.disclaimer{font-size:12.5px;color:var(--g600);padding:8px 28px;border-bottom:1px solid var(--g100)}
+.tmenu{position:absolute;top:56px;left:110px;background:#fff;border-radius:var(--r);box-shadow:0 8px 30px rgba(0,0,0,.14);padding:6px;width:280px;z-index:40}
+.tmenu div{padding:10px 12px;border-radius:8px;font-size:14px}
+.tmenu div b{display:block}
+.tmenu .off{color:var(--g400)}
+
+main{max-width:1320px;margin:0 auto;padding:28px 28px 120px}
+.h1{font-size:34px;font-weight:750;letter-spacing:-.035em;line-height:1.1}
+.sub{color:var(--g600);margin-top:6px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--g100);margin-bottom:24px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--g600);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:#000;border-bottom-color:#000}
+
+/* building blocks */
+.grid{display:grid;gap:16px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.c2,.c3,.c4,.c5,.split{grid-template-columns:1fr}}
+.panel{background:var(--g50);border-radius:var(--r-lg);padding:22px}
+.panel.white{background:#fff;border:1px solid var(--g100)}
+.panel h3{font-size:17px;font-weight:700;margin-bottom:14px}
+.muted{color:var(--g600)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r);height:44px;padding:0 18px;background:#000;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--g800)}
+.btn.sec{background:var(--g100);color:#000}
+.btn.sec:hover{background:var(--g200)}
+.btn.block{width:100%}
+.btn.lg{height:54px;font-size:16px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--g100);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:#000;color:#fff}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g400)}
+.status.green::before{background:var(--green)} .status.amber::before{background:var(--amber)}
+.status.red::before{background:var(--red)} .status.blue::before{background:var(--blue)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--g100)}
+.tag.green{background:var(--green-bg);color:var(--green)} .tag.amber{background:var(--amber-bg);color:var(--amber)}
+.tag.blue{background:var(--blue-bg);color:var(--blue)} .tag.red{background:var(--red-bg);color:var(--red)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600}
+.field input,.field select,.field textarea{height:48px;border:0;background:var(--g100);border-radius:var(--r);padding:0 14px}
+.field textarea{height:80px;padding:12px 14px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #000;background:#fff}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--g100);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.item:hover{background:var(--g50)}
+.item.sel{background:var(--g50);box-shadow:inset 3px 0 0 #000}
+.item .av{width:40px;height:40px;border-radius:50%;background:var(--g100);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:13px;color:var(--g600)}
+.item .r{text-align:right;font-size:13px}
+.kv{display:grid;grid-template-columns:minmax(100px,38%) 1fr;gap:10px 16px;font-size:14px}
+.kv dt{color:var(--g600)} .kv dd{margin:0;font-weight:550}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--g600);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--g200)}
+td{padding:11px 10px;border-bottom:1px solid var(--g100);vertical-align:top}
+.r{text-align:right}
+.empty{padding:36px 20px;text-align:center;border-radius:var(--r-lg);background:var(--g50)}
+.empty b{display:block;font-size:16px;margin-bottom:4px}
+.empty p{color:var(--g600);font-size:14px;max-width:420px;margin:0 auto}
+.big{font-size:34px;font-weight:750;letter-spacing:-.035em;line-height:1.05}
+.kpi .l{font-size:13px;color:var(--g600);margin-bottom:6px}
+.kpi .d{font-size:13px;color:var(--g600);margin-top:6px}
+.bars td{padding:7px 10px}
+.bar{height:10px;border-radius:0 5px 5px 0;background:#000}
+.hr{height:1px;background:var(--g100);margin:18px 0}
+.note{font-size:12.5px;color:var(--g600);margin-top:12px}
+
+/* small screens */
+.grid>*,.split>*,.stage>*{min-width:0}
+@media (max-width:700px){
+  .top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px}
+  .seg{margin-left:0;width:100%;overflow-x:auto}
+  .seg button{white-space:nowrap;flex:1}
+  .disclaimer{padding:8px 16px}
+  main{padding:20px 16px 110px}
+  .h1{font-size:28px}
+  .trip .stagelbl{display:none}
+  .seg button{padding:7px 9px;font-size:12.5px}
+  .trip .st{font-size:22px}
+  .panel{padding:18px}
+  .tabs button{padding:12px 10px}
+  table{display:block;overflow-x:auto}
+  .tmenu{left:16px}
+}
+/* trip-status card: the signature element */
+.trip{background:#000;color:#fff;border-radius:var(--r-lg);padding:20px}
+.trip .k{font-size:13px;color:#A6A6A6}
+.trip .st{font-size:26px;font-weight:750;letter-spacing:-.03em;line-height:1.15;margin:4px 0 14px}
+.trip .segs{display:grid;gap:4px;margin-bottom:12px}
+.trip .segs i{height:4px;border-radius:2px;background:#333}
+.trip .segs i.on{background:#fff}
+.trip .segs i.cur{background:linear-gradient(90deg,#fff 50%,#333 50%);background-size:200% 100%;animation:run 1.6s linear infinite}
+@keyframes run{from{background-position:100% 0}to{background-position:0 0}}
+.trip .nx{font-size:14px;color:#D6D6D6}
+.trip .nx b{color:#fff}
+.trip.light{background:var(--g50);color:#000}
+.trip.light .k,.trip.light .nx{color:var(--g600)} .trip.light .nx b{color:#000}
+.trip.light .segs i{background:var(--g200)} .trip.light .segs i.on{background:#000}
+.trip.light .segs i.cur{background:linear-gradient(90deg,#000 50%,var(--g200) 50%);background-size:200% 100%}
+.stagelbl{display:grid;font-size:11px;color:#8A8A8A;gap:4px;margin-top:-6px;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){.trip .segs i.cur{animation:none;background:#fff}.trip.light .segs i.cur{background:#000}}
+
+/* phone */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
+.phone{width:390px;max-width:100%;border-radius:44px;background:#000;padding:10px;margin:0 auto}
+.scr{background:#fff;border-radius:36px;overflow:hidden;height:780px;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:13px;font-weight:650}
+.url{margin:4px 14px 8px;background:var(--g100);border-radius:10px;height:34px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--g800)}
+.url svg{width:12px;height:12px}
+.pbody{flex:1;overflow:auto;padding:6px 18px 18px}
+.pnav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--g100);padding:6px 0 16px}
+.pnav button{border:0;background:none;font-size:12px;font-weight:600;color:var(--g400);padding:8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pnav button svg{width:22px;height:22px}
+.pnav button[aria-current="page"]{color:#000}
+.hello{font-size:28px;font-weight:750;letter-spacing:-.035em;line-height:1.1;margin:10px 0 16px}
+.mcard{border-radius:18px;padding:18px;background:#111;color:#fff;position:relative;overflow:hidden}
+.mcard::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:28px solid rgba(39,170,225,.18)}
+.mcard .tier{font-size:24px;font-weight:800;letter-spacing:.02em;margin:8px 0 18px}
+.mcard .kl{font-size:11.5px;color:#9A9A9A}
+.mcard .kv2{font-weight:650}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini div{background:var(--g50);border-radius:14px;padding:12px}
+.mini b{display:block;font-size:20px;letter-spacing:-.02em}
+.mini span{font-size:12px;color:var(--g600)}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 24px;width:100%}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--g200);margin:0 auto 16px}
+.otp{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.otp input{width:44px;height:52px;text-align:center;font-size:22px;font-weight:700;border:0;background:var(--g100);border-radius:10px}
+.side h4{font-size:15px;margin-bottom:6px}
+.side p{color:var(--g600);font-size:14px;margin-bottom:14px}
+.side ul{padding-left:18px;color:var(--g600);font-size:14px;margin:0}
+
+.wa-body{flex:1;overflow:auto;padding:14px;background:#EFEAE2;display:flex;flex-direction:column;gap:8px}
+.wa-msg{max-width:86%;padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.4;background:#fff;align-self:flex-start;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wa-msg.out{background:#D9FDD3;align-self:flex-end}
+.wa-fwd{font-size:11.5px;color:#667781;font-style:italic;margin-bottom:2px}
+.wa-file{margin-top:6px;background:rgba(0,0,0,.05);border-radius:8px;padding:6px 8px;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.wa-file svg{width:14px;height:14px}
+.wa-t{margin-top:6px}.wa-t td{padding:3px 6px 3px 0;font-size:12.5px;border:0}.wa-t td:first-child{color:#667781}
+.wa-btns{display:flex;gap:6px;margin-top:8px}.wa-btns .btn{height:36px;font-size:13px;flex:1}
+.wa-actions{padding:10px 14px 18px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--g100);background:#fff}
+
+.disclaimer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.linkbtn{border:0;background:none;text-decoration:underline;color:var(--g800);cursor:pointer;font-size:12.5px;padding:0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;z-index:70;padding:16px}
+.modal{background:#fff;border-radius:24px;padding:20px 24px 24px;width:540px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto}
+.modal h3{font-size:22px;margin-bottom:6px}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#000;color:#fff;font-size:11.5px;margin-left:6px;padding:0 6px}
+.meter{height:8px;background:var(--g200);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:#000;border-radius:0 4px 4px 0}
+.rankbig{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.up{color:var(--green);font-weight:650}.down{color:var(--red);font-weight:650}
+.chip.sm{padding:5px 11px;font-size:13px}
+.chip .n{opacity:.6;font-weight:500;margin-left:2px}
+.subrow{padding-left:12px;border-left:2px solid var(--g200)}
+.plain{border:0;background:none;padding:0;width:100%;text-align:left;cursor:pointer;color:inherit;display:block}
+.back{border:0;background:none;font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px;color:var(--g600)}
+details summary{list-style:revert}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:550;z-index:90;max-width:calc(100vw - 32px)}
+.vcard{border-radius:14px;background:linear-gradient(135deg,#fafafa,#ececec);padding:18px;font-size:13px;position:relative;height:150px;box-shadow:inset 0 0 0 1px var(--g200);overflow:hidden}
+.vcard b{font-size:17px;display:block}
+.scanline{position:absolute;left:0;right:0;height:2px;background:var(--blue);top:0;animation:scan 1.2s ease-in-out}
+@keyframes scan{from{top:0}to{top:100%}}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{position:relative;padding:0 0 18px 26px}
+.tl li::before{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#000}
+.tl li::after{content:"";position:absolute;left:10px;top:18px;bottom:0;width:2px;background:var(--g200)}
+.tl li:last-child::after{display:none}
+.tl li.dim::before{background:var(--g400)}
+.tl .w{font-size:12.5px;color:var(--g600)}
+.inline-num{width:90px;height:36px;border:0;background:var(--g100);border-radius:8px;padding:0 10px;text-align:right}
+@media (max-width:700px){.rankbig{font-size:48px}.modal{padding:16px}.rankgrid{grid-template-columns:1fr!important;gap:20px!important}.rankgrid .bars td:first-child{width:120px!important}.rankgrid table.bars{display:table}}
+.field select{width:100%;min-width:0;max-width:100%}
+.head select{max-width:100%}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">OctoDo</span>
+  <button class="tenant" id="tenantBtn" type="button" aria-haspopup="true"><i></i>INDIGO, copper tubes</button>
+  <nav class="seg" id="roles" aria-label="Switch interface"></nav>
+</header>
+<div class="disclaimer"><span>Prototype by OctoDo Solutions for discussion. All names, companies, prices and quantities are fictional. OTP, messaging, ERP and AI extraction are simulated. Anything you create stays in this browser.</span><button class="linkbtn" type="button" data-act="reset">Reset demo data</button></div>
+<main id="main"></main>
+<div id="modal"></div>
+<script>
+/* ---------------- icons ---------------- */
+const I={
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
+};
+
+/* ---------------- constants ---------------- */
+const KEY="octodo-partner-network-v5";
+const RATE=900;
+const STAGES=["Referred","Validated","Registered","Quoted","Distributor set","Ordered","Supplied","Recognised"];
+const STAGE_TEXT=["Enquiry received","Enquiry validated","Enquiry registered","Quotation submitted","Distributor confirmed","Order confirmed","Material supplied","Contribution recognised"];
+const NEXT_TEXT=["INDIGO checks the enquiry and links it to a client","INDIGO registers the enquiry and protects it","Authorised distributors send quotations","INDIGO confirms which distributor serves the site","Contractor places the purchase order","Distributor delivers to site","Points are approved after supply is verified","Done. Contribution is on record for life"];
+const CTYPE={intro:"Original project introduction",tech:"Technical specification assistance",assist:"Assisted conversion",sales:"Commercial follow-up and conversion"};
+const ROLES=[["partner","Partner"],["sales","Sales"],["dist","Distributor"],["admin","Admin & Management"]];
+const ATABS=[["overview","Overview"],["verify","Verification"],["contrib","Contributions and points"],["partners","Partners"],["dists","Distributor ranking"],["events","Events"],["rules","Programme rules"]];
+const SOURCES=["Partner referral","Direct sales","Exhibition","Website","Distributor referral"];
+const PTYPES=[["HVAC consultant","consultant"],["MEP consultant","consultant"],["HVAC contractor","contractor"],["Dealer","dealer"],["AC technician","technician"]];
+const PEERS={consultant:[26000,19500,16800,13900,11000,8800,6400,4100,2600,1200,500],contractor:[31000,22000,17500,12800,9900,7300,4800,3600,2200,1300,800,300],dealer:[6100,4800,3900,2700,1900,1200,600],technician:[1400,1100,800,500,300,150]};
+const CATN={consultant:"consultants",contractor:"contractors",dealer:"dealers",technician:"technicians"};
+const SLABS=[{n:"Copper",min:0,m:1.0,b:"Training and technical library"},{n:"Silver",min:2000,m:1.25,b:"Priority technical support"},{n:"Gold",min:10000,m:1.5,b:"INDIGO events and certifications"},{n:"Platinum",min:25000,m:1.75,b:"Plant visit and a dedicated manager"},{n:"Elite",min:50000,m:2.0,b:"Annual award and industry recognition"}];
+const DW_LABEL={vol:"Supplied volume",win:"Quotation win rate",resp:"Quotation speed",ontime:"On-time delivery",proof:"Proof of supply on time"};
+const DW_TIP={vol:"Win and supply more of the projects you quote for.",win:"Quote sharper on the projects INDIGO invites you to.",resp:"Reply to quotation requests faster. Aim for under 4 hours.",ontime:"Deliver on the date you committed to the contractor.",proof:"Upload the signed delivery challan within 48 hours of delivery."};
+const DEMO_NEW=[
+  {name:"Harbourview Hotel",location:"Colaba, Mumbai",client:"Harbourview Hotels"},
+  {name:"Lotus Medical Centre",location:"Chembur, Mumbai",client:"Lotus Healthcare Trust"},
+  {name:"Greenfield Data Centre",location:"Mahape, Navi Mumbai",client:"Greenfield Digital"},
+  {name:"Palm Grove Club",location:"Juhu, Mumbai",client:""}
+];
+const WA_NEW=[
+  {t:"Seaview group is starting a new resort at Alibaug. 120 keys, VRF planned, tender in Feb. BOQ attached.",file:"BOQ_Seaview_Bay.pdf",
+   d:{project:"Seaview Bay Resort",location:"Alibaug",client:"Seaview Hospitality Group",system:"VRF, 120 keys",procure:"Feb 2027",estKg:3500}},
+  {t:"New IT office for Nexa Infotech at Airoli, 6 floors, chiller plant and AHUs. Consultant is finalising drawings this month.",file:"Nexa_Airoli_site.jpg",
+   d:{project:"Nexa Infotech Office",location:"Airoli, Navi Mumbai",client:"Nexa Infotech",system:"Chiller plant",procure:"3 to 6 months",estKg:4800}},
+  {t:"Visiting card: Prakash Shetty, Projects Head, Coastline Builders. 40-floor residential tower in Worli, ducted splits.",file:"visiting_card.jpg",
+   d:{project:"Coastline Tower",location:"Worli, Mumbai",client:"Coastline Builders",system:"Ducted split",procure:"Later",estKg:6200}}
+];
+const CARDS=[
+  {name:"Rahul Verma",title:"Senior Engineer, HVAC",company:"Vertex MEP Consultants",mobile:"+91 98210 55302",type:"MEP consultant"},
+  {name:"Pooja Iyer",title:"Principal",company:"Breeze HVAC Consultants",mobile:"+91 99300 41187",type:"HVAC consultant"},
+  {name:"Imran Qureshi",title:"Proprietor",company:"Qureshi Cooling Works",mobile:"+91 98922 70415",type:"HVAC contractor"}
+];
+
+/* ---------------- seed data ---------------- */
+function C(pid,type,evidence,status,extra){return Object.assign({pid,type,evidence,status,override:null,reward:null,pts:0},extra||{})}
+function EQ(o){return Object.assign({system:"VRF / VRV",procure:"3 to 6 months",channel:"",by:null,byDist:null,eventId:null,rep:"Rohit Sharma",created:"Dec 2026",validated:true,registered:null,
+  sh:{},rfq:[],quotes:[],dist:null,distReason:"",distHistory:[],change:null,order:null,dispatches:[],contrib:[],lost:null,rejected:null},o)}
+function seed(){
+  const reg=(d,u)=>({date:d,until:u});
+  return {v:5, seq:417, extraProspects:0, scanIdx:0,
+  audit:[{t:"09:10",who:"System",what:"Demo data loaded"}],
+  cfg:{base:4,w:{intro:100,tech:40,assist:40},redeem:1,protect:90,margin:60,board:"Private",dw:{vol:30,win:20,resp:15,ontime:20,proof:15}},
+  events:[
+    {id:"EV1",name:"ACREX India 2026",type:"Exhibition",city:"",when:"Feb 2026",cost:800000,nw:640,re:22,enq:31,kg:{opp:18000,first:21000,shared:19500},status:"Closed"},
+    {id:"EV2",name:"Pune HVAC Seminar",type:"Seminar",city:"Pune",when:"Aug 2026",cost:80000,nw:85,re:9,enq:6,kg:{opp:4000,first:3000,shared:3800},status:"Closed"},
+    {id:"EV3",name:"Mumbai HVAC Technical Seminar",type:"Seminar",city:"Mumbai",when:"10 Dec 2026",cost:100000,nw:2,re:0,enq:0,kg:{opp:3000,first:1000,shared:1700},status:"Live",code:"EVT-MUM-1210",imported:false}
+  ],
+  partners:[
+    {id:"P1",name:"Priya Shah",type:"HVAC consultant",cat:"consultant",company:"Thermal Design Studio",city:"Mumbai",mobile:"+91 98190 22417",status:"Active",code:"INP-MUM-0041",points:31200,redeemed:8000,baseKg:12100,acq:"EV1",lastEv:"EV2",
+      touches:[{ev:"ACREX India 2026",when:"Feb 2026",role:"First contact at the INDIGO stand",kind:"Acquisition source"},{ev:"Pune HVAC Seminar",when:"Aug 2026",role:"Attended a technical session",kind:"Engagement"}]},
+    {id:"P2",name:"Amit Mehta",type:"MEP consultant",cat:"consultant",company:"Apex MEP Consultants",city:"Mumbai",mobile:"+91 98200 41736",status:"Active",code:"INP-MUM-0128",points:0,redeemed:0,baseKg:0,acq:"EV3",lastEv:"EV3",
+      touches:[{ev:"Mumbai HVAC Technical Seminar",when:"10 Dec 2026",role:"Card scanned at the INDIGO stand",kind:"Acquisition source"}]},
+    {id:"P3",name:"Rakesh Patil",type:"HVAC contractor",cat:"contractor",company:"Patil Aircon Services",city:"Mumbai",mobile:"+91 98674 11920",status:"Active",code:"INP-MUM-0019",points:9800,redeemed:2500,baseKg:5200,acq:null,lastEv:null,
+      touches:[{ev:"Sales visit",when:"Mar 2026",role:"Onboarded by Rohit Sharma",kind:"Acquisition source"}]},
+    {id:"P4",name:"Karan Desai",type:"MEP consultant",cat:"consultant",company:"Desai Engineering Consultants",city:"Pune",mobile:"+91 98220 63014",status:"Active",code:"INP-PUN-0007",points:18000,redeemed:5000,baseKg:9200,acq:"EV2",lastEv:"EV2",
+      touches:[{ev:"Pune HVAC Seminar",when:"Aug 2026",role:"First contact",kind:"Acquisition source"}]},
+    {id:"P5",name:"Neeraj Kulkarni",type:"HVAC contractor",cat:"contractor",company:"Kulkarni Cooling Works",city:"Pune",mobile:"+91 97660 28411",status:"Active",code:"INP-PUN-0022",points:24600,redeemed:6000,baseKg:15800,acq:"EV2",lastEv:"EV2",
+      touches:[{ev:"Pune HVAC Seminar",when:"Aug 2026",role:"First contact",kind:"Acquisition source"}]},
+    {id:"P6",name:"Sunita Rao",type:"Dealer",cat:"dealer",company:"Rao Refrigeration Mart",city:"Thane",mobile:"+91 99870 14562",status:"Active",code:"INP-MUM-0063",points:7400,redeemed:0,baseKg:3100,acq:null,lastEv:null,
+      touches:[{ev:"Dealer meet, Thane",when:"Apr 2026",role:"Enrolled by Rohit Sharma",kind:"Acquisition source"}]},
+    {id:"P7",name:"Suresh Nair",type:"AC technician",cat:"technician",company:"Nair AC Services",city:"Kalyan",mobile:"+91 98330 27719",status:"Invited",code:null,points:0,redeemed:0,baseKg:0,acq:"EV3",lastEv:"EV3",
+      touches:[{ev:"Mumbai HVAC Technical Seminar",when:"10 Dec 2026",role:"Registered at the desk",kind:"Acquisition source"},{ev:"Invitation sent",when:"12 Dec 2026",role:"WhatsApp, approved template",kind:"Invitation"}]},
+    {id:"P8",name:"Meera Joshi",type:"HVAC consultant",cat:"consultant",company:"Joshi Climate Design",city:"Mumbai",mobile:"+91 98201 77345",status:"Inactive",code:"INP-MUM-0032",points:4200,redeemed:0,baseKg:1500,acq:"EV1",lastEv:"EV1",
+      touches:[{ev:"ACREX India 2026",when:"Feb 2026",role:"First contact",kind:"Acquisition source"},{ev:"No activity for 120 days",when:"Aug to Dec 2026",role:"Marked dormant",kind:"Inactive",dim:true}]},
+    {id:"P10",name:"Anil Gaikwad",type:"AC technician",cat:"technician",company:"Gaikwad Cooling Services",city:"Dombivli",mobile:"+91 98200 73318",status:"Active",code:"INP-MUM-0088",points:2100,redeemed:500,baseKg:300,acq:null,lastEv:null,
+      touches:[{ev:"Technician training, Kalyan",when:"Jul 2026",role:"Enrolled after training",kind:"Acquisition source"}]},
+    {id:"P9",name:"Farhan Shaikh",type:"HVAC consultant",cat:"consultant",company:"Airflow Consultants",city:"Mumbai",mobile:"+91 98923 50018",status:"Prospect",code:null,points:0,redeemed:0,baseKg:0,acq:"EV3",lastEv:"EV3",
+      touches:[{ev:"Mumbai HVAC Technical Seminar",when:"10 Dec 2026",role:"Event QR self-registration",kind:"Acquisition source"}]}
+  ],
+  dists:[
+    {id:"D1",name:"Shree Copper Traders",city:"Bhiwandi",base:{q:26,w:11,resp:6,del:30,ot:93,pf:88,kg:41000}},
+    {id:"D2",name:"Western Refcool Supplies",city:"Vashi",base:{q:31,w:15,resp:3.5,del:38,ot:89,pf:95,kg:52000}},
+    {id:"D3",name:"Coolline Metals",city:"Thane",base:{q:18,w:6,resp:9,del:15,ot:97,pf:80,kg:19000}},
+    {id:"D4",name:"Om Sai Refrigeration Stores",city:"Kalyan",base:{q:12,w:3,resp:14,del:9,ot:78,pf:60,kg:8000}},
+    {id:"D5",name:"Prime HVAC Distributors",city:"Andheri",base:{q:22,w:9,resp:5,del:24,ot:91,pf:92,kg:33000}},
+    {id:"D6",name:"Deccan Cooling Supplies",city:"Pune",base:{q:15,w:7,resp:7,del:18,ot:95,pf:85,kg:24000}}
+  ],
+  wa:{},
+  enq:[
+    EQ({id:"ENQ-2026-0397",project:"Lakeview Residences",location:"Powai, Mumbai",client:"Lakeview Developers",estKg:2100,source:"Partner referral",channel:"Portal",by:"P1",eventId:"EV1",created:"Feb 2026",
+      registered:reg("18 Feb 2026","19 May 2026"),sh:{consultant:"Priya Shah, Thermal Design Studio",contractor:"Metro HVAC Solutions",buyer:"Purchase team, Lakeview Developers",developer:"Lakeview Developers"},
+      rfq:["D1"],quotes:[{d:"D1",revs:[{kg:2100,rate:880,valid:7}]}],dist:"D1",distReason:"Only quotation received",distHistory:[{when:"2 Mar 2026",who:"Rohit Sharma",what:"Confirmed Shree Copper Traders",why:"Only quotation received"}],
+      order:{po:"LVR/PO/0311",kg:2100},dispatches:[{kg:2100,inv:"SCT/INV/3920",ok:true,proof:true}],
+      contrib:[C("P1","intro","Original referral record, 14 Feb 2026","Approved",{reward:"credited",pts:10500}),{pid:"sales",name:"Rohit Sharma",type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"}]}),
+    EQ({id:"ENQ-2026-0398",project:"Seaview Residency",location:"Thane West, Mumbai",client:"Seaview Hospitality Group",estKg:3200,source:"Direct sales",channel:"Sales",created:"Nov 2026",
+      registered:reg("4 Nov 2026","2 Feb 2027"),sh:{contractor:"Arctic Air Engineers",buyer:"Procurement, Seaview Hospitality",developer:"Seaview Hospitality Group"},
+      rfq:["D2","D5"],quotes:[{d:"D2",revs:[{kg:3200,rate:918,valid:7}]},{d:"D5",revs:[{kg:3200,rate:925,valid:7}]}]}),
+    EQ({id:"ENQ-2026-0401",project:"Andheri Business Park",location:"Andheri East, Mumbai",client:"Pinnacle Realty",estKg:2800,source:"Partner referral",channel:"Portal",by:"P1",created:"May 2026",
+      registered:reg("14 May 2026","12 Aug 2026"),lost:"Project on hold by the developer",contrib:[C("P1","intro","Original referral record, 12 May 2026","Approved")]}),
+    EQ({id:"ENQ-2026-0402",project:"Seaview Suites",location:"Baner, Pune",client:"Seaview Hospitality Group",estKg:2600,source:"Partner referral",channel:"Portal",by:"P4",eventId:"EV2",rep:"Sneha Pillai",created:"Sep 2026",
+      registered:reg("9 Sep 2026","8 Dec 2026"),sh:{consultant:"Karan Desai",contractor:"Kulkarni Cooling Works",developer:"Seaview Hospitality Group"},
+      rfq:["D6"],quotes:[{d:"D6",revs:[{kg:2600,rate:905,valid:7}]}],dist:"D6",distReason:"Registered first and quoted within validity",distHistory:[{when:"20 Sep 2026",who:"Sneha Pillai",what:"Confirmed Deccan Cooling Supplies",why:"Registered first and quoted within validity"}],
+      order:{po:"SSP/PO/1102",kg:2600},dispatches:[{kg:2600,inv:"DCS/INV/1187",ok:true,proof:true}],
+      contrib:[C("P4","intro","Original referral record, 6 Sep 2026","Approved",{reward:"credited",pts:13000}),{pid:"sales",name:"Sneha Pillai",type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"}]}),
+    EQ({id:"ENQ-2026-0405",project:"Orchid Heart Hospital",location:"Thane",client:"Orchid Healthcare",estKg:4100,source:"Exhibition",channel:"Event desk",eventId:"EV1",created:"Dec 2026"}),
+    EQ({id:"ENQ-2026-0409",project:"Skyline Tech Park",location:"Powai, Mumbai",client:"Skyline Developers",estKg:6000,source:"Website",channel:"Website form",created:"Nov 2026",
+      registered:reg("28 Nov 2026","26 Feb 2027"),sh:{contractor:"Metro HVAC Solutions",developer:"Skyline Developers"},
+      rfq:["D1","D2"],quotes:[{d:"D1",revs:[]},{d:"D2",revs:[{kg:6000,rate:922,valid:5}]}],
+      contrib:[C("P1","tech","Shared the INDIGO piping specification with the design team, 2 Dec","Pending")]}),
+    EQ({id:"ENQ-2026-0410",project:"Metro Mall Phase 2",location:"Navi Mumbai",client:"Metro Retail Spaces",estKg:3800,source:"Distributor referral",channel:"Distributor",byDist:"D2",created:"Nov 2026",
+      registered:reg("20 Nov 2026","18 Feb 2027"),sh:{contractor:"CityCool Engineers",developer:"Metro Retail Spaces"},
+      rfq:["D2","D1"],quotes:[{d:"D2",revs:[{kg:3800,rate:915,valid:7}]},{d:"D1",revs:[{kg:3800,rate:920,valid:7}]}],dist:"D2",distReason:"Registered first and quoted within validity",
+      distHistory:[{when:"2 Dec 2026",who:"Rohit Sharma",what:"Confirmed Western Refcool Supplies",why:"Registered first and quoted within validity"}]}),
+    EQ({id:"ENQ-2026-0411",project:"Lakeside Mall",location:"Thane",client:"Lakeside Realty",estKg:1800,source:"Partner referral",channel:"WhatsApp",by:"P3",created:"Oct 2026",
+      registered:reg("6 Oct 2026","4 Jan 2027"),sh:{contractor:"Patil Aircon Services",developer:"Lakeside Realty"},
+      rfq:["D1","D3"],quotes:[{d:"D1",revs:[{kg:1800,rate:910,valid:7}]},{d:"D3",revs:[{kg:1800,rate:918,valid:7}]}],dist:"D1",distReason:"Better delivery commitment",
+      distHistory:[{when:"22 Oct 2026",who:"Rohit Sharma",what:"Confirmed Shree Copper Traders",why:"Better delivery commitment"}],
+      order:{po:"LKM/PO/0907",kg:1800},contrib:[C("P3","intro","Original referral record, 4 Oct 2026","Approved"),{pid:"sales",name:"Rohit Sharma",type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"}]}),
+    EQ({id:"ENQ-2026-0413",project:"Harbour Heart Hospital",location:"Vashi, Navi Mumbai",client:"Harbour Health",estKg:4200,source:"Partner referral",channel:"Portal",by:"P1",eventId:"EV2",created:"Nov 2026",
+      registered:reg("16 Nov 2026","14 Feb 2027"),sh:{consultant:"Priya Shah, Thermal Design Studio",contractor:"Bluewave Projects",developer:"Harbour Health"},
+      rfq:["D2","D5"],quotes:[{d:"D2",revs:[{kg:4200,rate:920,valid:7}]},{d:"D5",revs:[{kg:4200,rate:930,valid:7},{kg:4200,rate:912,valid:7}]}],
+      contrib:[C("P1","intro","Original referral record, 12 Nov 2026","Approved")]}),
+    EQ({id:"ENQ-2026-0414",project:"Green Valley School",location:"Kalyan",client:"Green Valley Education Trust",estKg:1200,source:"Partner referral",channel:"WhatsApp",by:"P3",created:"Sep 2026",
+      registered:reg("12 Sep 2026","11 Dec 2026"),sh:{contractor:"Patil Aircon Services"},
+      rfq:["D4"],quotes:[{d:"D4",revs:[{kg:1200,rate:908,valid:7}]}],dist:"D4",distReason:"Nearest authorised stock",distHistory:[{when:"30 Sep 2026",who:"Rohit Sharma",what:"Confirmed Om Sai Refrigeration Stores",why:"Nearest authorised stock"}],
+      order:{po:"GVS/PO/0214",kg:1200},dispatches:[{kg:1200,inv:"OSR/INV/0662",ok:true,proof:false}],
+      contrib:[C("P3","intro","Original referral record, 10 Sep 2026","Approved"),{pid:"sales",name:"Rohit Sharma",type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"}]}),
+    EQ({id:"ENQ-2026-0407",project:"Thane Retail Arcade",location:"Ghodbunder Road, Thane",client:"Arcade Realty",estKg:1500,source:"Partner referral",channel:"Portal",by:"P6",created:"Nov 2026",
+      registered:reg("24 Nov 2026","22 Feb 2027"),sh:{contractor:"CityCool Engineers",developer:"Arcade Realty"},
+      rfq:["D3","D1"],quotes:[{d:"D3",revs:[{kg:1500,rate:915,valid:7}]},{d:"D1",revs:[]}],
+      contrib:[C("P6","intro","Original referral record, 22 Nov 2026","Approved")]}),
+    EQ({id:"ENQ-2026-0412",project:"Shivam Nursing Home",location:"Dombivli",client:"Shivam Healthcare",estKg:600,system:"Ducted split",source:"Partner referral",channel:"WhatsApp",by:"P10",created:"Dec 2026",
+      contrib:[C("P10","intro","WhatsApp forward with site photos, 8 Dec 2026","Approved")]}),
+    EQ({id:"ENQ-2026-0415",project:"Sunrise Business Hotel",location:"Andheri East, Mumbai",client:"Sunrise Hospitality",estKg:3000,source:"Partner referral",channel:"Portal",by:"P2",eventId:"EV3",created:"12 Dec 2026",validated:false,
+      contrib:[C("P2","intro","Original referral record, 12 Dec 2026","Pending")]}),
+    EQ({id:"ENQ-2026-0416",project:"Blue Lagoon Resort",location:"Lonavala",client:"Blue Lagoon Hospitality",estKg:3000,source:"Partner referral",channel:"WhatsApp",by:"P5",rep:"Sneha Pillai",created:"13 Dec 2026",validated:false,
+      contrib:[C("P5","intro","WhatsApp forward with BOQ, 13 Dec 2026","Pending")]})
+  ]};
+}
+
+/* ---------------- state ---------------- */
+const S={db:null,ui:{role:"partner",pid:"P1",ptab:"home",pe:null,pchan:"portal",form:false,formStart:0,sheet:null,dupId:null,pending:null,
+  sid:"ENQ-2026-0405",src:"All",pcat:"All",mine:false,did:"D1",dsel:null,atab:"overview",psel:"P1",pf:"All",evsel:"EV3",policy:"opp",modal:null,tmenu:false,waBusy:false,scanning:false}};
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&d.v===5){S.db=d;return}}}catch(e){}
+  S.db=seed(); S.db.rank0={}; ranking().forEach(x=>S.db.rank0[x.d.id]=x.rank);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.db))}catch(e){}}
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const mt=kg=>fmt(kg/1000,kg%1000===0?0:1)+" MT";
+const inr=v=>v>=1e7?"₹"+fmt(v/1e7,2)+" Cr":v>=1e5?"₹"+fmt(v/1e5,1)+" L":"₹"+fmt(v);
+const now=()=>new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+const today=()=>new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const ini=n=>String(n).split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const val=id=>{const el=document.getElementById(id);return el?el.value.trim():""};
+const D=()=>S.db;
+const P=id=>D().partners.find(x=>x.id===id);
+const DI=id=>D().dists.find(x=>x.id===id);
+const EN=id=>D().enq.find(x=>x.id===id);
+const EV=id=>D().events.find(x=>x.id===id);
+function log(who,what){D().audit.unshift({t:now(),who,what});if(D().audit.length>80)D().audit.length=80}
+function toast(m){document.querySelectorAll(".toast").forEach(t=>t.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const sup=e=>e.dispatches.filter(d=>d.ok).reduce((a,d)=>a+d.kg,0);
+const disp=e=>e.dispatches.reduce((a,d)=>a+d.kg,0);
+const done=e=>!!(e.order&&sup(e)>=e.order.kg);
+const cname=c=>c.pid==="sales"?c.name:P(c.pid).name;
+const stCol=s=>s==="Approved"?"green":s==="Rejected"?"red":"amber";
+const repFor=loc=>/pune|lonavala|baner|hinjewadi/i.test(loc)?"Sneha Pillai":"Rohit Sharma";
+function nextId(){return "ENQ-2026-0"+(D().seq++)}
+function stg(e){
+  if(e.rejected) return -3; if(e.lost) return -2;
+  if(done(e)){const pc=e.contrib.filter(c=>c.pid!=="sales"&&c.status==="Approved");return pc.length&&pc.every(c=>c.reward==="credited")?7:6}
+  if(e.order) return 5; if(e.dist) return 4; if(e.quotes.some(q=>q.revs.length)) return 3; if(e.registered) return 2; if(e.validated) return 1; return 0;
+}
+const stName=e=>{const i=stg(e);return i===-3?"Not accepted":i===-2?"Lost":STAGES[i]};
+function stTag(e){const i=stg(e);const c=i<0?"red":i>=6?"green":i===0?"amber":"blue";return `<span class="status ${c}">${stName(e)}</span>`}
+function trip(e,light,compact){
+  const i=stg(e);
+  if(i<0) return `<div class="trip ${light?"light":""}"><div class="k">${esc(e.project)}</div><div class="st">${i===-2?"Lost":"Not accepted"}</div><div class="nx">${esc(e.lost||e.rejected)}</div></div>`;
+  const segs=STAGES.map((_,k)=>`<i class="${k<i?"on":k===i?(i===7?"on":"cur"):""}"></i>`).join("");
+  return `<div class="trip ${light?"light":""}" role="group" aria-label="Enquiry status: ${STAGE_TEXT[i]}">
+    <div class="k">${esc(e.project)}${compact?"":`, ${esc(e.location)}`}</div>
+    <div class="st">${STAGE_TEXT[i]}</div>
+    <div class="segs" style="grid-template-columns:repeat(${STAGES.length},1fr)">${segs}</div>
+    ${compact?"":`<div class="stagelbl" style="grid-template-columns:repeat(${STAGES.length},1fr)">${STAGES.map(s=>`<span>${s}</span>`).join("")}</div>`}
+    <div class="nx">Next: <b>${NEXT_TEXT[i]}</b></div></div>`;
+}
+const words=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!["the","hotel","hospital","project","phase","mall","tower","park","resort","office","building","new","and","site","centre","center","school","residences","residency","mumbai","navi","east","west"].includes(w));
+function findDup(name,loc,exclude){
+  const n=words(name), l=words(loc);
+  return D().enq.find(e=>e.id!==exclude&&!e.rejected&&!e.lost&&n.some(w=>words(e.project).includes(w))&&(!l.length||!words(e.location).length||l.some(w=>words(e.location).includes(w))));
+}
+
+/* ---------------- Copper Club ---------------- */
+const fac=p=>p.cat==="dealer"||p.cat==="technician"?5:1;
+function slabOf(kg){let t=SLABS[0];SLABS.forEach(x=>{if(kg>=x.min)t=x});return t}
+function annualKg(p){let k=p.baseKg||0;D().enq.forEach(e=>e.contrib.forEach(c=>{if(c.pid===p.id&&c.reward==="credited")k+=sup(e)}));return k}
+const slabP=p=>slabOf(annualKg(p)*fac(p));
+function rulePts(e,c){if(c.pid==="sales"||!e.order)return 0;const p=P(c.pid);return Math.round(sup(e)*D().cfg.base*slabP(p).m*(D().cfg.w[c.type]||0)/100)}
+function pts(e,c){return c.reward==="credited"?c.pts:c.override!=null?c.override:rulePts(e,c)}
+function prank(p){
+  const kg=annualKg(p);const peers=D().partners.filter(x=>x.cat===p.cat&&x.id!==p.id&&(x.status==="Active"));
+  const pool=PEERS[p.cat]||[];
+  const above=pool.filter(v=>v>kg).length+peers.filter(x=>annualKg(x)>kg).length;
+  return [above+1,pool.length+peers.length+1];
+}
+
+/* ---------------- distributor ranking ---------------- */
+function dstats(d){
+  const b=d.base;let lq=0,lw=0,lkg=0,ld=0,lpf=0;
+  D().enq.forEach(e=>{const q=e.quotes.find(x=>x.d===d.id);if(q&&q.revs.length)lq++;
+    if(e.dist===d.id){lw++;e.dispatches.forEach(x=>{if(x.ok){lkg+=x.kg;ld++;if(x.proof)lpf++}})}});
+  const quoted=b.q+lq,won=b.w+lw,del=b.del+ld;
+  return {quoted,won,del,kg:b.kg+lkg,resp:(b.resp*b.q+2*lq)/Math.max(1,quoted),ot:(b.ot/100*b.del+ld)/Math.max(1,del)*100,pf:(b.pf/100*b.del+lpf)/Math.max(1,del)*100,win:won/Math.max(1,quoted)*100};
+}
+function ranking(){
+  const w=D().cfg.dw;const L=D().dists.map(d=>Object.assign({d},dstats(d)));
+  const mk=Math.max(...L.map(x=>x.kg),1);const sw=(w.vol+w.win+w.resp+w.ontime+w.proof)||1;
+  L.forEach(x=>{x.parts={vol:x.kg/mk,win:x.win/100,resp:Math.max(0,Math.min(1,(24-x.resp)/22)),ontime:x.ot/100,proof:x.pf/100};
+    x.score=Math.round(Object.keys(x.parts).reduce((a,k)=>a+(w[k]||0)*x.parts[k],0)/sw*100)});
+  L.sort((a,b)=>b.score-a.score||b.kg-a.kg);L.forEach((x,i)=>x.rank=i+1);return L;
+}
+function moveTag(x){const r0=D().rank0&&D().rank0[x.d.id];if(!r0||r0===x.rank)return `<span class="muted small">–</span>`;return r0>x.rank?`<span class="up small">▲ ${r0-x.rank}</span>`:`<span class="down small">▼ ${x.rank-r0}</span>`}
+const dval=(x,k)=>k==="vol"?mt(x.kg):k==="win"?fmt(x.win,0)+"%":k==="resp"?fmt(x.resp,1)+" h":k==="ontime"?fmt(x.ot,0)+"%":fmt(x.pf,0)+"%";
+
+/* ================= PARTNER ================= */
+const myEnq=p=>D().enq.filter(e=>e.by===p.id||e.contrib.some(c=>c.pid===p.id)).sort((a,b)=>b.id.localeCompare(a.id));
+function vPartner(){
+  let p=P(S.ui.pid); if(!p||p.status==="Prospect"){p=P("P1");S.ui.pid="P1"}
+  const opts=D().partners.filter(x=>x.status!=="Prospect");
+  const side=`<div class="side">
+    <div class="h1" style="margin-bottom:10px">Partner</div>
+    <p>Consultants, contractors, dealers and technicians use a secure link in any phone browser, or WhatsApp. No app download.</p>
+    <div class="field"><label for="pv">Viewing as</label><select id="pv" data-pick="pid">${opts.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)}, ${esc(x.type)}${x.status!=="Active"?` (${x.status.toLowerCase()})`:""}</option>`).join("")}</select></div>
+    ${p.status!=="Invited"?`<h4>Channel</h4><div class="row" style="margin-bottom:18px">${[["portal","Web portal"],["whatsapp","WhatsApp"]].map(([k,l])=>`<button class="chip" type="button" data-pchan="${k}" aria-pressed="${S.ui.pchan===k}">${l}</button>`).join("")}</div>`:""}
+    <h4>${esc(p.name)}</h4><p>${esc(p.type)}, ${esc(p.company)}, ${esc(p.city)}.${p.code?` ${p.code}.`:""} Status: <b>${p.status}</b>.</p>
+    <h4>Things to try</h4>
+    <ul style="margin-bottom:14px">${p.status==="Invited"?`<li>Open the invitation and submit a first project. The mobile number is verified only then.</li>`:`<li>New enquiry: type any project, or use a demo fill.</li><li>“Demo: existing project” fills a project INDIGO already has, to show the duplicate check.</li><li>Switch to WhatsApp and forward a sample message.</li>`}</ul>
+    <h4>What partners never see</h4>
+    <ul><li>Other partners' names or claims on a shared project</li><li>Quotation prices and distributor terms</li><li>Anyone else's points or rank</li></ul></div>`;
+  const wa=S.ui.pchan==="whatsapp"&&p.status!=="Invited";
+  return `<div class="stage">${side}<div class="phone"><div class="scr">
+    <div class="sbar"><span>9:41</span><span>5G</span></div>
+    ${wa?waScreen(p):`<div class="url">${I.lock} partners.indigo &nbsp;·&nbsp; secure link</div>${pScreen(p)}${pSheet(p)}`}
+  </div></div></div>`;
+}
+function pScreen(p){
+  if(S.ui.form) return pForm(p);
+  if(p.status==="Invited") return `<div class="pbody">
+      <div class="hello">Hi ${esc(p.name.split(" ")[0])}.<br>INDIGO invited you.</div>
+      <p class="muted" style="margin-bottom:20px">Share projects you know about, follow them to supply, and get recognised for your contribution. No app needed.</p>
+      <button class="btn lg block" data-act="startForm" type="button">${I.plus} Submit a project enquiry</button>
+      <button class="btn sec lg block" style="margin-top:10px" data-act="joinOnly" type="button">Join without a project</button>
+      <p class="small muted" style="margin-top:16px">You will verify your mobile number once, when you act.</p></div>`;
+  const tabs=[["home","Home",I.home],["enq","Enquiries",I.list],["rewards","Rewards",I.card],["review","Review",I.chart]];
+  const e=S.ui.pe&&EN(S.ui.pe);
+  const body=e?pEnqDetail(p,e):{home:pHome,enq:pEnq,rewards:pRewards,review:pReview}[S.ui.ptab](p);
+  return `<div class="pbody">${body}</div>
+    <nav class="pnav">${tabs.map(([id,l,ic])=>`<button type="button" data-ptab="${id}" ${S.ui.ptab===id&&!e?'aria-current="page"':""}>${ic}${l}</button>`).join("")}</nav>`;
+}
+function pHome(p){
+  const top=myEnq(p).find(e=>e.by===p.id&&stg(e)>=0&&stg(e)<7);
+  return `<div class="hello">Good evening, ${esc(p.name.split(" ")[0])}</div>
+   ${top?`<button class="plain" type="button" data-pe="${top.id}" aria-label="Open ${esc(top.project)}">${trip(top,false,true)}</button>`:`<div class="trip light"><div class="k">Know a project?</div><div class="st" style="font-size:22px">Submit an enquiry in under a minute</div><div class="nx">Or forward any message to INDIGO on WhatsApp.</div></div>`}
+   <button class="btn lg block" style="margin:14px 0 18px" data-act="startForm" type="button">${I.plus} New enquiry</button>
+   ${mcard(p)}${progress(p)}
+   <div class="item" style="cursor:default;margin-top:10px"><div class="av" style="background:#000;color:#fff">IN</div><div class="main"><div class="t">INDIGO</div><div class="s">Your manufacturer memberships: 1. More brands join this portal later.</div></div></div>`;
+}
+function mcard(p){
+  const t=slabP(p);
+  return `<div class="mcard"><div class="between"><span style="font-weight:800;letter-spacing:.06em">INDIGO</span><span class="kl">Copper Club</span></div>
+    <div class="tier">${t.n.toUpperCase()}</div>
+    <div class="between"><div><div class="kl">Member</div><div class="kv2">${esc(p.name)}</div></div><div><div class="kl">ID</div><div class="kv2">${p.code||"—"}</div></div><div style="text-align:right"><div class="kl">Points</div><div class="kv2 tnum">${fmt(p.points)}</div></div></div></div>`;
+}
+function progress(p){
+  const kg=annualKg(p), f=fac(p), t=slabOf(kg*f), n=SLABS.find(x=>x.min>kg*f);
+  const pct=n?Math.max(3,Math.min(100,(kg*f-t.min)/(n.min-t.min)*100)):100;
+  const [r,of]=prank(p);
+  return `<div class="panel" style="padding:16px;margin-top:10px">
+    <div class="between small"><b>${t.n} tier, ${t.m}× points</b><span class="muted">${fmt(kg/1000,1)} MT this year</span></div>
+    <div class="meter" style="margin:10px 0"><i style="width:${pct}%"></i></div>
+    <div class="small muted">${n?`${n.n} at ${fmt(n.min/f/1000,1)} MT supplied: ${fmt((n.min/f-kg)/1000,1)} MT to go`:"Top tier reached"}</div>
+    <div class="small" style="margin-top:10px">You are <b>#${r} of ${of}</b> ${CATN[p.cat]} in your region. Only you see this.</div>
+    <div class="small muted" style="margin-top:4px">Season Q4 2026 ends 31 Dec. Tiers requalify every 12 months.</div></div>`;
+}
+function pEnq(p){
+  const L=myEnq(p);
+  return `<h3 style="font-size:20px;margin:6px 0 14px">Enquiries and contributions</h3>
+   ${L.length?`<div class="list">${L.map(e=>{const mine=e.by===p.id;const c=e.contrib.find(x=>x.pid===p.id);
+     const st=mine?stName(e):c.status;const col=mine?(stg(e)<0?"red":stg(e)>=6?"green":"blue"):stCol(c.status);
+     return `<button class="item" type="button" data-pe="${e.id}"><div class="main"><div class="t">${esc(e.project)}</div><div class="s">${mine?(e.channel==="WhatsApp"?"Sent on WhatsApp":"Your referral"):"Your contribution: "+CTYPE[c.type].toLowerCase()}</div></div><div class="r"><span class="status ${col}">${st}</span></div></button>`}).join("")}</div>`
+   :`<div class="empty"><b>No enquiries yet</b><p>Projects you submit or help with appear here.</p></div>`}`;
+}
+function pEnqDetail(p,e){
+  const mine=e.by===p.id; const c=e.contrib.find(x=>x.pid===p.id); const i=stg(e);
+  let tl="";
+  if(mine){
+    const ev=[["Submitted by you",`${e.created}, ${e.channel==="WhatsApp"?"on WhatsApp":"on the portal"}`,true],["Validated by INDIGO",e.validated?"linked to client "+e.client:"",i>=1],["Registered",e.registered?"protected until "+e.registered.until:"",i>=2],["Quotation submitted","by an authorised distributor",i>=3],["Distributor confirmed","",i>=4],["Order confirmed",e.order?mt(e.order.kg):"",i>=5],["Material supplied",sup(e)?mt(sup(e)):"",i>=6],["Contribution recognised",c&&c.reward==="credited"?fmt(c.pts)+" points":"",i>=7]];
+    tl=`<ul class="tl" style="margin-top:20px">${ev.map(x=>`<li class="${x[2]?"":"dim"}"><b style="${x[2]?"":"color:var(--g400)"}">${x[0]}</b><div class="w">${esc(x[1])}</div></li>`).join("")}</ul>`;
+  }
+  return `<button class="back" type="button" data-act="pBack">‹ Back</button>
+   <h3 style="font-size:22px;margin:0 0 4px">${esc(e.project)}</h3><p class="small muted" style="margin-bottom:14px">${esc(e.location)}. ${e.id}</p>
+   ${mine?trip(e,true,true):`<div class="panel" style="padding:16px"><p class="small">This project was already with INDIGO. Your contribution is recorded separately and does not reveal anyone else's details.</p></div>`}
+   ${c?`<div class="panel" style="padding:16px;margin-top:12px"><div class="between"><b class="small">${CTYPE[c.type]}</b><span class="status ${stCol(c.status)}">${c.status}</span></div>
+     ${c.status==="Evidence requested"?`<p class="small" style="margin-top:8px"><b>INDIGO asked for evidence.</b> Add a meeting note, photo or email that shows your involvement.</p><button class="btn block" style="margin-top:8px" data-act="addEvidence" data-e="${e.id}" type="button">${I.up} Add evidence</button>`:""}
+     ${c.evAdded&&c.status==="Pending"?`<p class="small muted" style="margin-top:6px">Evidence added. Waiting for INDIGO review.</p>`:""}
+     <p class="small muted" style="margin-top:6px">Points: ${c.reward==="credited"?fmt(c.pts)+" credited":c.status==="Approved"?(done(e)?"approved supply, awaiting credit":"after supply is verified"):"after approval and verified supply"}</p></div>`:""}
+   ${tl}`;
+}
+function pRewards(p){
+  const L=myEnq(p).filter(e=>e.by===p.id);
+  const ref=L.reduce((a,e)=>a+e.estKg,0)*RATE, qual=L.filter(e=>e.validated&&!e.rejected).reduce((a,e)=>a+e.estKg,0)*RATE, conv=L.filter(e=>e.order).reduce((a,e)=>a+e.order.kg,0)*RATE, sv=L.reduce((a,e)=>a+sup(e),0)*RATE;
+  const pend=myEnq(p).reduce((a,e)=>{const c=e.contrib.find(x=>x.pid===p.id);return a+(c&&c.status==="Approved"&&done(e)&&c.reward!=="credited"?pts(e,c):0)},0);
+  return `<h3 style="font-size:20px;margin:6px 0 14px">Rewards</h3>${mcard(p)}${progress(p)}
+   <div class="mini" style="margin-top:10px">${[["Referred value",inr(ref)],["Qualified value",inr(qual)],["Converted value",inr(conv)],["Supplied value",inr(sv)]].map(v=>`<div><b class="tnum">${v[1]}</b><span>${v[0]}</span></div>`).join("")}</div>
+   <div class="mini" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr"><div><b class="tnum">${fmt(pend)}</b><span>Pending</span></div><div><b class="tnum">${fmt(p.points)}</b><span>Approved</span></div><div><b class="tnum">${fmt(p.redeemed)}</b><span>Redeemed</span></div></div>
+   <h4 style="margin:18px 0 6px">Use your points</h4>
+   <div class="list">${(p.cat==="consultant"?["Product training and certification","Copper Club benefits at INDIGO events","Technical library and design tools"]:["Approved reward catalogue","Product training and certification","Copper Club benefits at INDIGO events"]).map(x=>`<button class="item" type="button" data-act="redeem"><div class="main"><div class="t">${x}</div></div>${I.chev.replace("<svg",'<svg width="18" height="18"')}</button>`).join("")}</div>
+   ${p.cat==="consultant"?`<p class="note">Consultants receive non-cash professional recognition only.</p>`:""}`;
+}
+function pReview(p){
+  const L=myEnq(p).filter(e=>e.by===p.id), C2=myEnq(p).filter(e=>e.by!==p.id);
+  const q=L.filter(e=>e.validated&&!e.rejected).length, cv=L.filter(e=>e.order).length, lost=L.filter(e=>e.lost).length, inv=L.filter(e=>e.rejected).length;
+  const conv=L.filter(e=>e.order).reduce((a,e)=>a+e.order.kg,0)*RATE, pipe=L.filter(e=>e.validated&&!e.rejected&&!e.lost).reduce((a,e)=>a+e.estKg,0)*RATE;
+  return `<h3 style="font-size:20px;margin:6px 0 4px">Quarterly review</h3><p class="small muted" style="margin-bottom:14px">Oct to Dec 2026, prepared with your INDIGO salesperson</p>
+   <div class="trip" style="padding:18px"><div class="k">Converted</div><div class="st" style="margin-bottom:4px">${inr(conv)}</div><div class="nx">from a qualified pipeline of <b>${inr(pipe)}</b></div></div>
+   <div class="mini" style="margin-top:10px"><div><b>${L.length}</b><span>Enquiries referred</span></div><div><b>${q}</b><span>Qualified</span></div><div><b>${mt(L.reduce((a,e)=>a+sup(e),0))}</b><span>Supplied</span></div><div><b>${C2.length}</b><span>Contributions to other projects</span></div></div>
+   <h4 style="margin:18px 0 8px">Enquiry status</h4>
+   <table><tr><td>Converted</td><td class="r tnum">${cv}</td></tr><tr><td>Active</td><td class="r tnum">${L.filter(e=>stg(e)>=0&&!e.order).length}</td></tr><tr><td>Lost</td><td class="r tnum">${lost}</td></tr><tr><td>Invalid or duplicate</td><td class="r tnum">${inv}</td></tr></table>
+   <button class="btn sec block" style="margin-top:14px" data-act="statement" type="button">Download statement</button>`;
+}
+function pForm(p){
+  const secs=S.ui.formStart?Math.round((Date.now()-S.ui.formStart)/1000):0;
+  return `<div class="pbody">
+   <div class="between" style="margin:6px 0 14px"><h3 style="font-size:22px">New enquiry</h3><button class="btn sec" style="height:34px;padding:0 12px" data-act="cancelForm" type="button">Cancel</button></div>
+   <p class="small muted" style="margin-bottom:12px"><b id="secs" style="color:#000">${secs}s</b> elapsed. Most partners finish in under a minute.</p>
+   <div class="field"><label for="f-n">Project or site name</label><input id="f-n" placeholder="e.g. Harbourview Hotel"></div>
+   <div class="field"><label for="f-l">Location</label><input id="f-l" placeholder="Area, city"></div>
+   <div class="field"><label for="f-c">Client or developer, if known</label><input id="f-c"></div>
+   <div class="field"><label for="f-s">HVAC system</label><select id="f-s">${["VRF / VRV","Chiller plant","Ducted split","Not sure yet"].map(o=>`<option>${o}</option>`).join("")}</select></div>
+   <div class="field"><label for="f-p">Expected purchase</label><select id="f-p">${["Within 90 days","3 to 6 months","Later"].map(o=>`<option>${o}</option>`).join("")}</select></div>
+   <div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sec" style="flex:1;font-size:13px;padding:0 8px" data-act="fillNew" type="button">Demo: new project</button><button class="btn sec" style="flex:1;font-size:13px;padding:0 8px" data-act="fillDup" type="button">Demo: existing project</button></div>
+   <button class="btn lg block" data-act="submitEnq" type="button">Submit enquiry</button></div>`;
+}
+function pSheet(p){
+  if(S.ui.sheet==="otp") return `<div class="sheet-bg"><div class="sheet" role="dialog" aria-label="Verify mobile">
+    <div class="grab"></div><h3 style="font-size:22px">Verify your number</h3>
+    <p class="muted small" style="margin-top:6px">We sent a 6-digit code to ${esc(p.mobile)}. Demo code: 123456.</p>
+    <div class="otp"><input id="otp" maxlength="6" inputmode="numeric" style="width:100%;letter-spacing:.5em" aria-label="One-time code"></div>
+    <label class="small row" style="gap:8px;margin-bottom:8px;flex-wrap:nowrap"><input type="checkbox" id="c1" checked> I accept the programme terms and privacy notice</label>
+    ${p.cat==="consultant"?`<label class="small row" style="gap:8px;margin-bottom:16px;flex-wrap:nowrap"><input type="checkbox" id="c2" checked> My employer's policy allows non-cash professional recognition</label>`:`<div style="height:8px"></div>`}
+    <button class="btn lg block" data-act="verifyOtp" type="button">Verify and continue</button>
+    <button class="btn sec block" style="margin-top:8px" data-act="closeSheet" type="button">Cancel</button></div></div>`;
+  if(S.ui.sheet==="dup"){const e=EN(S.ui.dupId); return `<div class="sheet-bg"><div class="sheet" role="dialog" aria-label="Project already registered">
+    <div class="grab"></div><h3 style="font-size:22px">This site is already with INDIGO</h3>
+    <p class="muted small" style="margin:6px 0 16px">INDIGO is already working on ${esc(e.project)}. You can still record how you are helping. It is reviewed separately and does not reveal anyone else's details.</p>
+    <div class="field"><label for="ct">Your contribution</label><select id="ct"><option value="tech">Technical specification assistance</option><option value="assist">Introduced the contractor or buyer</option></select></div>
+    <div class="field"><label for="ce">Evidence</label><textarea id="ce">Met the contractor on 11 Dec and shared the INDIGO spec sheet for the piping.</textarea></div>
+    <button class="btn lg block" data-act="submitClaim" type="button">Record my contribution</button>
+    <button class="btn sec block" style="margin-top:8px" data-act="closeSheet" type="button">Not now</button></div></div>`}
+  return "";
+}
+function waState(p){const w=D().wa;if(!w[p.id])w[p.id]={msgs:[{t:`Hi ${p.name.split(" ")[0]}. Forward any project message, BOQ, voice note or visiting card here and I will register it for you. Type status to see your enquiries.`}]};return w[p.id]}
+function waScreen(p){
+  const w=waState(p); const open=w.msgs.some(m=>m.open);
+  return `<div style="background:#111;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:#27AAE1;display:grid;place-items:center;font-size:12px;font-weight:800;color:#000">IN</div><div><div style="font-weight:700;font-size:15px">INDIGO Copper Club</div><div style="font-size:12px;color:#9a9a9a">WhatsApp Business, verified number</div></div></div>
+  <div class="wa-body" id="waBody">${w.msgs.map((m,i)=>waMsg(m,i)).join("")}${S.ui.waBusy?`<div class="wa-msg"><i>Reading the message…</i></div>`:""}</div>
+  <div class="wa-actions">
+    <button class="btn sec block" data-act="waNew" type="button" ${S.ui.waBusy||open?"disabled":""}>Forward a new project message</button>
+    <button class="btn sec block" data-act="waUpdate" type="button" ${S.ui.waBusy||open?"disabled":""}>Forward an update on a known project</button>
+    <button class="btn sec block" data-act="waStatus" type="button" ${S.ui.waBusy?"disabled":""}>Type “status”</button>
+  </div>`;
+}
+function waMsg(m,i){
+  if(m.kind==="draft"){const d=m.d;
+    return `<div class="wa-msg"><b>Project draft</b><table class="wa-t"><tr><td>Project</td><td>${esc(d.project)}</td></tr><tr><td>Location</td><td>${esc(d.location)}</td></tr><tr><td>Client</td><td>${esc(d.client)}</td></tr><tr><td>System</td><td>${esc(d.system)}</td></tr><tr><td>Purchase</td><td>${esc(d.procure)}</td></tr><tr><td>Estimate</td><td>~${mt(d.estKg)}</td></tr></table>
+     ${m.open?`<div class="wa-btns"><button class="btn" data-act="waConfirm" data-i="${i}" type="button">Confirm</button><button class="btn sec" data-act="waEdit" type="button">Edit</button></div>`:""}</div>`;
+  }
+  if(m.kind==="ask"){const e=EN(m.eid);
+    return `<div class="wa-msg">INDIGO is already working on <b>${esc(e.project)}, ${esc(e.location)}</b>. Are you helping to convert it?
+     ${m.open?`<div class="wa-btns" style="flex-direction:column"><button class="btn" data-act="waAssist" data-i="${i}" type="button">Yes, I introduced the contractor</button><button class="btn sec" data-act="waNo" data-i="${i}" type="button">No, just sharing</button></div>`:""}</div>`;
+  }
+  return `<div class="wa-msg ${m.me?"out":""}">${m.fwd?`<div class="wa-fwd">Forwarded</div>`:""}${m.html?m.t:esc(m.t)}${m.file?`<div class="wa-file">${I.list}${esc(m.file)}</div>`:""}</div>`;
+}
+
+/* ================= SALES ================= */
+function vSales(){
+  const all=D().enq.filter(e=>e.validated&&!e.rejected).sort((a,b)=>b.id.localeCompare(a.id));
+  const base=S.ui.mine?all.filter(e=>e.rep==="Rohit Sharma"):all;
+  const catOf=e=>e.by&&P(e.by)?P(e.by).cat:null;
+  const shown=base.filter(e=>(S.ui.src==="All"||e.source===S.ui.src)&&(S.ui.src!=="Partner referral"||S.ui.pcat==="All"||catOf(e)===S.ui.pcat));
+  const pr=base.filter(e=>e.source==="Partner referral");
+  const CATS=[["All","All partners"],["consultant","Consultants"],["contractor","Contractors"],["dealer","Dealers"],["technician","Technicians"]];
+  const sel=EN(S.ui.sid)&&shown.find(e=>e.id===S.ui.sid)||shown[0];
+  const open=all.filter(e=>stg(e)>=1&&stg(e)<6);
+  const todo=all.filter(e=>e.rep==="Rohit Sharma"&&(stg(e)===1||stg(e)===3&&!e.dist||(e.change&&e.change.status==="Awaiting approval")||stg(e)===2&&!e.rfq.length));
+  return `<div class="head"><div><div class="h1">Sales pipeline</div><div class="sub">Rohit Sharma, Mumbai West. Partner, event, website and direct leads in one list.</div></div>
+     <button class="btn" data-act="modal" data-m="salesEnq" type="button">${I.plus} New enquiry</button></div>
+   <div class="grid c3" style="margin-bottom:20px">
+    <div class="panel kpi" style="padding:16px"><div class="l">Open enquiries</div><div class="big tnum" style="font-size:26px">${open.length}</div><div class="d">${mt(open.reduce((a,e)=>a+e.estKg,0))} estimated</div></div>
+    <div class="panel kpi" style="padding:16px"><div class="l">Waiting for your action</div><div class="big tnum" style="font-size:26px">${todo.length}</div><div class="d">Register, request quotes or confirm a distributor</div></div>
+    <div class="panel kpi" style="padding:16px"><div class="l">Supplied</div><div class="big tnum" style="font-size:26px">${mt(all.reduce((a,e)=>a+sup(e),0))}</div><div class="d">on enquiries in this list</div></div></div>
+   <div class="row" style="margin-bottom:18px">${["All",...SOURCES].map(s=>`<button class="chip" type="button" data-src="${s}" aria-pressed="${S.ui.src===s}">${s}</button>`).join("")}
+     <span style="flex:1"></span><button class="chip" type="button" data-act="toggleMine" aria-pressed="${S.ui.mine}">My enquiries only</button></div>
+   ${S.ui.src==="Partner referral"?`<div class="row subrow" style="margin:-6px 0 18px"><span class="small muted">Partner type</span>${CATS.map(([k,l])=>{const n=k==="All"?pr.length:pr.filter(e=>catOf(e)===k).length;return `<button class="chip sm" type="button" data-pcat="${k}" aria-pressed="${S.ui.pcat===k}">${l} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
+   <div class="split"><div class="list">${shown.map(e=>`<button class="item ${sel&&sel.id===e.id?"sel":""}" type="button" data-sid="${e.id}"><div class="av">${ini(e.project)}</div><div class="main"><div class="t">${esc(e.project)}</div><div class="s">${e.by&&P(e.by)?esc(P(e.by).type)+" referral":esc(e.source)}, ${esc(e.location)}</div></div><div class="r"><div class="tnum" style="font-weight:650">${mt(e.estKg)}</div><div class="muted">${stName(e)}</div></div></button>`).join("")||`<div class="empty"><b>No enquiries here</b><p>${S.ui.src==="Partner referral"&&S.ui.pcat!=="All"?"No referrals from this partner type yet.":"Nothing from this source yet."}</p></div>`}</div>
+   <div>${sel?salesDetail(sel):`<div class="empty"><b>No enquiries yet</b><p>Validated enquiries are routed here automatically.</p></div>`}</div></div>`;
+}
+function salesDetail(e){
+  const i=stg(e), sh=e.sh, R=ranking();
+  const rk=id=>R.find(x=>x.d.id===id);
+  const by=e.by?P(e.by).name+", "+P(e.by).type:e.byDist?DI(e.byDist).name:"";
+  const shRow=(k,l)=>`<div class="item" style="cursor:default;padding:10px 0"><div class="main"><div class="s">${l}</div><div class="t" style="${sh[k]?"":"color:var(--g400)"}">${sh[k]?esc(sh[k]):"Not identified"}</div></div>${sh[k]?`<span class="status green">Mapped</span>`:`<span class="status amber">Missing</span>`}</div>`;
+  const quoted=e.quotes.filter(q=>q.revs.length);
+  let qpanel;
+  if(!e.rfq.length){
+    const order=[...R].sort((a,b)=>(b.d.id===e.byDist)-(a.d.id===e.byDist)||a.rank-b.rank);
+    qpanel=`<p class="muted small" style="margin-bottom:12px">Pick authorised distributors to quote. They are listed by INDIGO ranking; each quote stays a separate record.</p>
+      ${order.map((x,k)=>`<label class="row small" style="margin-bottom:8px;flex-wrap:nowrap"><input type="checkbox" id="rfq-${x.d.id}" ${k<2?"checked":""}> <span style="flex:1">${esc(x.d.name)}, ${esc(x.d.city)}</span><span class="tag">#${x.rank}, score ${x.score}</span></label>`).join("")}
+      <button class="btn" style="margin-top:6px" data-act="rfq" data-e="${e.id}" type="button" ${e.registered&&i>=0?"":"disabled"}>Request quotations</button>
+      ${e.registered?"":`<p class="note">Register the enquiry first.</p>`}`;
+  } else {
+    qpanel=`<table><tr><th>Distributor</th><th class="r">Rate</th><th>Revisions</th><th></th></tr>${e.quotes.map(q=>{const x=rk(q.d);return `<tr><td>${esc(DI(q.d).name)}<div class="small muted">Ranked #${x.rank}</div></td><td class="r tnum">${q.revs.length?"₹"+fmt(q.revs.at(-1).rate)+"/kg":"—"}</td><td>${q.revs.length||"Awaiting"}</td><td>${e.dist===q.d?`<span class="status green">Serving</span>`:""}</td></tr>`}).join("")}</table>`;
+    const notAsked=R.filter(x=>!e.rfq.includes(x.d.id));
+    const addRow=notAsked.length&&!e.order&&i>=0?`<div class="small" style="margin-top:14px;font-weight:600">Ask another distributor to quote</div><div class="row" style="margin-top:6px;flex-wrap:nowrap"><select id="add-d" class="inline-num" style="width:auto;flex:1;min-width:0;text-align:left;height:40px" aria-label="Distributor to add">${notAsked.map(x=>`<option value="${x.d.id}">${esc(x.d.name)}, #${x.rank}</option>`).join("")}</select><button class="btn sec" style="height:40px;flex:none" data-act="addRfq" data-e="${e.id}" type="button">${I.plus} Add</button></div>`:"";
+    if(!e.dist&&i>=0){
+      qpanel+=addRow;
+      qpanel+=quoted.length?`<div class="hr"></div><div class="field"><label for="own">Serving distributor</label><select id="own">${quoted.map(q=>`<option value="${q.d}">${esc(DI(q.d).name)}, ₹${fmt(q.revs.at(-1).rate)}/kg</option>`).join("")}</select></div>
+        <div class="field"><label for="ownr">Reason</label><select id="ownr"><option>Registered first and quoted within validity</option><option>Best rate within validity</option><option>Customer requested this distributor</option><option>Better delivery commitment</option></select></div>
+        <button class="btn" data-act="confirmDist" data-e="${e.id}" type="button">Confirm distributor</button>`:`<p class="note">Waiting for the first quotation.</p>`;
+    } else if(e.dist){
+      const others=R.filter(x=>x.d.id!==e.dist);
+      const pend=e.change&&e.change.status==="Awaiting approval";
+      qpanel+=`<div class="hr"></div><dl class="kv"><dt>Serving</dt><dd>${esc(DI(e.dist).name)}</dd><dt>Reason</dt><dd>${esc(e.distReason)}</dd></dl>
+        ${!e.order&&!e.lost&&!pend&&S.ui.chg!==e.id?`<button class="btn sec" style="height:38px;margin-top:12px" data-act="showChange" data-e="${e.id}" type="button">Change distributor</button>`:""}`;
+      if(!e.order&&!e.lost){
+        if(pend) qpanel+=`<div class="panel white" style="padding:16px;margin-top:12px"><p class="small" style="margin-bottom:12px"><span class="status amber">Awaiting approval</span><br>Change to <b>${esc(DI(e.change.to).name)}</b>, requested by ${esc(e.change.by||"Rohit Sharma")}. Reason: ${esc(e.change.why)}.${e.change.note?` Note: ${esc(e.change.note)}`:""}</p>
+          <div class="row"><button class="btn" data-act="approveChange" data-e="${e.id}" type="button">Approve (Kavita Iyer, regional manager)</button><button class="btn sec" data-act="rejectChange" data-e="${e.id}" type="button">Reject</button></div></div>`;
+        else if(S.ui.chg===e.id) qpanel+=`<div class="panel white" style="padding:16px;margin-top:12px"><h3 style="margin-bottom:10px">Change serving distributor</h3>
+          <div class="field"><label for="ch-to">Change to</label><select id="ch-to">${others.map(x=>`<option value="${x.d.id}">${esc(x.d.name)}, ${esc(x.d.city)}, #${x.rank}${e.quotes.some(q=>q.d===x.d.id&&q.revs.length)?", has quoted":""}</option>`).join("")}</select></div>
+          <div class="field"><label for="ch-why">Reason</label><select id="ch-why"><option>Customer requested this distributor</option><option>Original distributor could not convert</option><option>Original distributor out of stock</option><option>Delivery date could not be met</option></select></div>
+          <div class="field"><label for="ch-note">Note for the manager</label><input id="ch-note" placeholder="Optional"></div>
+          <div class="row"><button class="btn" data-act="reqChange" data-e="${e.id}" type="button">Send for approval</button><button class="btn sec" data-act="hideChange" type="button">Cancel</button></div>
+          <p class="note">The change takes effect only after the regional manager approves. The first distributor's quotation and history stay on record.</p></div>`;
+      } else if(e.order) qpanel+=`<p class="note">The order is placed with ${esc(DI(e.dist).name)}. A change now goes through INDIGO's commercial team.</p>`;
+      if(e.distHistory.length) qpanel+=`<h4 style="margin:16px 0 6px;font-size:14px">Ownership history</h4><ul class="tl">${e.distHistory.map(h=>`<li class="${h.dim?"dim":""}"><b>${esc(h.what)}</b><div class="w">${esc(h.when)}, ${esc(h.who)}. ${esc(h.why)}</div></li>`).join("")}</ul>`;
+    }
+  }
+  return `<div class="small muted">${esc(e.client||"Client not linked")} &rsaquo; ${esc(e.project)} &rsaquo; ${e.id}</div>
+   <h2 style="font-size:28px;margin:6px 0 16px;letter-spacing:-.03em">${esc(e.project)}</h2>
+   ${trip(e,false,false)}
+   <div class="grid c2" style="margin-top:16px">
+    <div class="panel"><h3>Enquiry</h3>
+     <dl class="kv"><dt>Source</dt><dd>${esc(e.source)}${by?`, ${esc(by)}`:""}</dd><dt>Received</dt><dd>${esc(e.created)}${e.channel?`, ${esc(e.channel)}`:""}</dd><dt>Location</dt><dd>${esc(e.location)}</dd><dt>System</dt><dd>${esc(e.system)}</dd><dt>Estimated</dt><dd>${mt(e.estKg)}</dd><dt>Owner</dt><dd>${esc(e.rep)}</dd>
+     ${e.registered?`<dt>Protected until</dt><dd>${esc(e.registered.until)}</dd>`:""}${e.eventId?`<dt>Event</dt><dd>${esc(EV(e.eventId).name)}</dd>`:""}</dl>
+     ${!e.registered&&i>=0?`<div class="hr"></div><p class="muted small" style="margin-bottom:12px">Registering starts a ${D().cfg.protect}-day protection period.</p><button class="btn" data-act="register" data-e="${e.id}" type="button">Register enquiry</button>`:""}
+     ${e.client&&D().enq.filter(x=>x.client===e.client).length>1?`<p class="note">${esc(e.client)} has ${D().enq.filter(x=>x.client===e.client).length} projects. Each keeps its own source and contributors.</p>`:""}</div>
+    <div class="panel"><h3>Stakeholders</h3>${shRow("consultant","Consultant")}${shRow("contractor","HVAC contractor")}${shRow("buyer","Buyer or procurement")}${shRow("developer","Developer")}
+     ${e.registered&&(!sh.contractor||!sh.buyer)&&i>=0?`<div class="hr"></div><div class="grid c2" style="gap:8px"><div class="field" style="margin:0"><label for="sh-c">Contractor</label><input id="sh-c" value="${esc(sh.contractor||"Metro HVAC Solutions")}"></div><div class="field" style="margin:0"><label for="sh-b">Buyer</label><input id="sh-b" value="${esc(sh.buyer||"Purchase head")}"></div></div>
+       <button class="btn sec" style="margin-top:10px" data-act="saveStake" data-e="${e.id}" type="button">Save stakeholders</button>`:""}</div>
+   </div>
+   <div class="grid c2" style="margin-top:16px">
+    <div class="panel"><h3>Quotations and distributor</h3>${qpanel}</div>
+    <div class="panel"><h3>Order and supply</h3>
+     ${e.order?`<dl class="kv"><dt>PO</dt><dd>${esc(e.order.po)}</dd><dt>Ordered</dt><dd>${mt(e.order.kg)}</dd><dt>Supplied</dt><dd>${mt(sup(e))}${done(e)?" (complete)":""}</dd></dl>`:`<p class="muted small">The serving distributor records the PO and deliveries.</p>`}
+     <h3 style="margin-top:20px">Contribution history</h3>
+     ${e.contrib.length?`<div class="list">${e.contrib.map(c=>`<div class="item" style="cursor:default;padding:10px 0"><div class="av">${ini(cname(c))}</div><div class="main"><div class="t">${esc(cname(c))}</div><div class="s">${CTYPE[c.type]}</div></div><span class="status ${stCol(c.status)}">${c.status}</span></div>`).join("")}</div>`:`<p class="muted small">No partner contributions. Direct and event leads keep their source.</p>`}
+     ${!e.order&&!e.lost?`<div class="hr"></div><div class="row" style="flex-wrap:nowrap"><select id="lost-${e.id}" class="inline-num" style="width:auto;flex:1;text-align:left"><option>Project on hold</option><option>Lost to another brand</option><option>Lost on price</option><option>Project cancelled</option></select><button class="btn sec" data-act="markLost" data-e="${e.id}" type="button">Mark as lost</button></div>`:""}</div>
+   </div>`;
+}
+
+/* ================= DISTRIBUTOR ================= */
+function vDist(){
+  const d=DI(S.ui.did), R=ranking(), me=R.find(x=>x.d.id===d.id);
+  const L=D().enq.filter(e=>!e.rejected&&(e.rfq.includes(d.id)||e.dist===d.id||e.byDist===d.id)).sort((a,b)=>b.id.localeCompare(a.id));
+  const sel=L.find(e=>e.id===S.ui.dsel)||L[0];
+  const w=D().cfg.dw;
+  const weak=Object.keys(me.parts).sort((a,b)=>(w[b]||0)*(1-me.parts[b])-(w[a]||0)*(1-me.parts[a]))[0];
+  const stOf=e=>{if(!e.validated)return ["Referred, with INDIGO","amber"];if(e.dist===d.id)return e.order?[done(e)?"Supplied":"Ordered","green"]:["Awarded","green"];if(e.dist)return ["Not selected","red"];const q=e.quotes.find(x=>x.d===d.id);return q&&q.revs.length?["Quoted","blue"]:["New request","amber"]};
+  return `<div class="head"><div><div class="h1">Distributor</div><div class="sub">${esc(d.name)}, ${esc(d.city)}. Authorised INDIGO distributor, West region.</div></div>
+    <div class="row"><select class="inline-num" style="width:auto;height:44px;text-align:left" data-pick="did" aria-label="Viewing as distributor">${D().dists.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+    <button class="btn" data-act="modal" data-m="distRefer" type="button">${I.plus} Refer a project</button></div></div>
+   <div class="panel" style="margin-bottom:24px"><div class="grid rankgrid" style="grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px">
+    <div><div class="small muted">Your ranking this quarter</div><div class="row" style="align-items:baseline;gap:12px;margin:6px 0"><span class="rankbig">#${me.rank}</span>${moveTag(me)}</div>
+     <div>of ${R.length} authorised distributors, West region</div><div class="big tnum" style="font-size:24px;margin-top:14px">${me.score}<span class="muted" style="font-size:15px"> / 100</span></div>
+     <p class="note">Only you see your rank. INDIGO uses it to decide who is invited to quote first and for quarterly recognition.</p></div>
+    <div><table class="bars">${Object.keys(DW_LABEL).map(k=>`<tr><td style="width:170px">${DW_LABEL[k]}<div class="small muted">${w[k]}% of score</div></td><td><div class="meter"><i style="width:${Math.round(me.parts[k]*100)}%"></i></div></td><td class="r tnum" style="width:80px">${dval(me,k)}</td></tr>`).join("")}</table>
+     <p class="small" style="margin-top:12px"><b>Biggest gain:</b> ${DW_TIP[weak]}</p></div></div></div>
+   <div class="split"><div class="list">${L.map(e=>{const s=stOf(e);return `<button class="item ${sel&&sel.id===e.id?"sel":""}" type="button" data-dsel="${e.id}"><div class="av">${ini(e.project)}</div><div class="main"><div class="t">${esc(e.project)}</div><div class="s">${e.id}, ${mt(e.estKg)}</div></div><div class="r"><span class="status ${s[1]}">${s[0]}</span></div></button>`}).join("")||`<div class="empty"><b>No requests yet</b><p>Quotation requests from INDIGO appear here.</p></div>`}</div>
+   <div>${sel?distDetail(d,sel):""}</div></div>`;
+}
+function distDetail(d,e){
+  if(!e.validated) return `<div class="panel"><div class="small muted">${e.id}</div><h2 style="font-size:26px;margin:6px 0 12px">${esc(e.project)}</h2><p class="small">You referred this project. INDIGO checks it before it reaches sales. As the referring distributor you are invited to quote first.</p></div>`;
+  const q=e.quotes.find(x=>x.d===d.id)||{revs:[]}; const last=q.revs.at(-1); const mine=e.dist===d.id;
+  return `<div class="small muted">${esc(e.client)} &rsaquo; ${esc(e.project)}</div>
+   <h2 style="font-size:28px;margin:6px 0 16px;letter-spacing:-.03em">${esc(e.project)}</h2>
+   <div class="grid c2">
+    <div class="panel"><h3>${q.revs.length?"Your quotation":"Submit quotation"}</h3>
+     <dl class="kv" style="margin-bottom:16px"><dt>Requirement</dt><dd>${mt(e.estKg)}, ${esc(e.system)} refrigerant piping</dd><dt>Sizes</dt><dd>9.52 to 28.58 mm, ASTM B280</dd><dt>Deliver to</dt><dd>${esc(e.location)}</dd></dl>
+     ${q.revs.length?`<table><tr><th>Rev</th><th class="r">Qty</th><th class="r">Rate</th><th>Valid</th></tr>${q.revs.map((r,k)=>`<tr><td>${k+1}</td><td class="r tnum">${mt(r.kg)}</td><td class="r tnum">₹${fmt(r.rate)}</td><td>${r.valid} days</td></tr>`).join("")}</table>`:""}
+     ${!e.dist&&e.rfq.includes(d.id)&&!e.lost?`<div class="hr"></div><div class="grid c3" style="gap:8px"><div class="field"><label for="qk">Qty (kg)</label><input id="qk" type="number" value="${last?last.kg:e.estKg}"></div><div class="field"><label for="qr">Rate (₹/kg)</label><input id="qr" type="number" value="${last?last.rate-8:912}"></div><div class="field"><label for="qv">Valid (days)</label><input id="qv" type="number" value="7"></div></div>
+       <button class="btn" data-act="quote" data-e="${e.id}" type="button">${q.revs.length?"Submit revision":"Submit quotation"}</button>
+       <p class="note">Copper moves daily. Rates outside ₹870 to ₹950/kg go to INDIGO for approval.</p>`:e.dist&&!mine?`<p class="note">Another distributor was confirmed for this site. Your quotation stays on record.</p>`:e.lost?`<p class="note">The project was lost: ${esc(e.lost)}.</p>`:""}
+    </div>
+    <div class="panel"><h3>Order and delivery</h3>
+     ${!e.dist?`<p class="muted small">Available once INDIGO confirms you as the serving distributor.</p>`:!mine?`<p class="muted small">Another distributor serves this site.</p>`:!e.order?`
+      <div class="field"><label for="po">Contractor PO number</label><input id="po" value="${esc(ini(e.project))}/PO/${fmt(1200+e.id.slice(-3)*1).replace(/,/g,"")}"></div>
+      <div class="field"><label for="pk">Ordered quantity (kg)</label><input id="pk" type="number" value="${e.estKg}"></div>
+      <button class="btn" data-act="order" data-e="${e.id}" type="button">Record purchase order</button>`:`
+      <dl class="kv" style="margin-bottom:14px"><dt>PO</dt><dd>${esc(e.order.po)}</dd><dt>Ordered</dt><dd>${mt(e.order.kg)}${last?", "+inr(e.order.kg*last.rate):""}</dd><dt>Delivered</dt><dd>${mt(sup(e))}</dd></dl>
+      <div class="list">${e.dispatches.map((x,k)=>`<div class="item" style="cursor:default;padding:10px 0"><div class="main"><div class="t">Lot ${k+1}: ${mt(x.kg)}</div><div class="s">Invoice ${esc(x.inv)}${x.ok?(x.proof?", signed challan uploaded":", challan not uploaded"):""}</div></div>${x.ok?`<span class="status green">Delivered</span>`:`<div style="text-align:right"><label class="small row" style="justify-content:flex-end;gap:6px;margin-bottom:6px"><input type="checkbox" id="pf-${k}" checked> Signed challan</label><button class="btn sec" style="height:36px" data-act="deliver" data-e="${e.id}" data-i="${k}" type="button">Confirm delivery</button></div>`}</div>`).join("")}</div>
+      ${disp(e)<e.order.kg?`<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="dk" type="number" class="inline-num" style="width:120px" value="${Math.min(2000,e.order.kg-disp(e))}" aria-label="Dispatch quantity in kg"><span class="small muted">kg</span><button class="btn" data-act="dispatch" data-e="${e.id}" type="button">Dispatch</button></div>`:""}
+      <p class="note">Delivery with a signed challan counts toward your ranking and releases partner points.</p>`}
+    </div></div>`;
+}
+
+/* ================= ADMIN & MANAGEMENT ================= */
+const queue=()=>D().enq.filter(e=>!e.validated&&!e.rejected);
+const claims=()=>{const out=[];D().enq.forEach(e=>{if(!e.validated||e.rejected)return;e.contrib.forEach((c,i)=>{if(c.pid!=="sales"&&(c.status==="Pending"||c.status==="Evidence requested"))out.push([e,c,i])})});return out};
+const ready=()=>D().enq.filter(e=>done(e)&&e.contrib.some(c=>c.pid!=="sales"&&c.status==="Approved"&&c.reward!=="credited"));
+function vAdmin(){
+  const T={overview:aOverview,verify:aVerify,contrib:aContrib,partners:aPartners,dists:aDists,events:aEvents,rules:aRules};
+  const badge={verify:queue().length,contrib:claims().length+ready().length};
+  return `<div class="head"><div><div class="h1">${ATABS.find(t=>t[0]===S.ui.atab)[1]}</div><div class="sub">INDIGO programme team and management</div></div></div>
+   <div class="tabs" role="tablist">${ATABS.map(([id,l])=>`<button role="tab" type="button" data-atab="${id}" aria-selected="${S.ui.atab===id}">${l}${badge[id]?`<span class="cnt">${badge[id]}</span>`:""}</button>`).join("")}</div>${T[S.ui.atab]()}`;
+}
+function funnel(){
+  const c=s=>D().partners.filter(p=>p.status===s).length;
+  const act=c("Active"), ina=c("Inactive"), inv=c("Invited"), pro=c("Prospect");
+  return [["Prospects",3420+D().extraProspects+pro+inv+act+ina],["Invited",2180+inv+act+ina],["Registered",1460+act+ina],["Verified",1249+act+ina],["Active",839+act]];
+}
+function evRows(){
+  const pol=S.ui.policy;
+  return D().events.map(ev=>{
+    let kg=ev.kg[pol]||0, enq=ev.enq;
+    D().enq.forEach(e=>{if(e.rejected)return;const first=e.by&&P(e.by).acq,opp=e.eventId;if(opp===ev.id)enq++;const s=sup(e);if(!s)return;
+      if(pol==="opp"&&opp===ev.id)kg+=s;
+      if(pol==="first"&&(first||opp)===ev.id)kg+=s;
+      if(pol==="shared"){const a=first||opp,b=opp||first;if(a===ev.id)kg+=s/2;if(b===ev.id)kg+=s/2}});
+    return {ev,kg,enq};
+  });
+}
+function aOverview(){
+  const f=funnel();
+  const live=D().enq.filter(e=>e.validated&&!e.rejected&&!e.lost);
+  const baseSrc={"Partner referral":150000,"Direct sales":142000,"Exhibition":61000,"Website":24000,"Distributor referral":20000};
+  const src=SOURCES.map(s=>[s,baseSrc[s]+live.filter(e=>e.source===s&&!done(e)).reduce((a,e)=>a+e.estKg,0)]);
+  const pipe=src.reduce((a,x)=>a+x[1],0), maxS=Math.max(...src.map(x=>x[1]));
+  const supd=93000+D().enq.reduce((a,e)=>a+sup(e),0);
+  const pend=ready().reduce((a,e)=>a+e.contrib.filter(c=>c.pid!=="sales"&&c.status==="Approved"&&c.reward!=="credited").reduce((b,c)=>b+pts(e,c),0),0);
+  const bal=D().partners.reduce((a,p)=>a+p.points-p.redeemed,0)+300000;
+  const R=ranking().slice(0,5), ev=evRows();
+  const tp=D().partners.filter(p=>p.status==="Active").map(p=>[p,annualKg(p)]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<div class="grid c4">
+    ${[["Active partners",fmt(f[4][1]),`${fmt(f[3][1])} verified`],["Qualified pipeline",fmt(pipe/1000,1)+" MT",inr(pipe*RATE)+" at ₹900/kg"],["Supplied this year",fmt(supd/1000,1)+" MT",inr(supd*RATE)],["Reward liability",inr((bal+pend)*D().cfg.redeem),`${fmt(pend)} points awaiting approval`]].map(k=>`<div class="panel kpi"><div class="l">${k[0]}</div><div class="big tnum">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("")}
+   </div>
+   <div class="grid c2" style="margin-top:16px">
+    <div class="panel"><h3>Partner activation</h3><table class="bars">${f.map(x=>`<tr title="${x[0]}: ${fmt(x[1])}"><td style="width:110px">${x[0]}</td><td><div class="bar" style="width:${x[1]/f[0][1]*100}%"></div></td><td class="r tnum" style="width:70px">${fmt(x[1])}</td></tr>`).join("")}</table>
+     <p class="note">Unverified contacts are never counted as enrolled partners.</p></div>
+    <div class="panel"><h3>Qualified pipeline by source, MT</h3><table class="bars">${src.map(x=>`<tr title="${x[0]}: ${fmt(x[1]/1000,1)} MT"><td style="width:140px">${x[0]}</td><td><div class="bar" style="width:${x[1]/maxS*100}%"></div></td><td class="r tnum" style="width:60px">${fmt(x[1]/1000,1)}</td></tr>`).join("")}</table>
+     <p class="note">One pipeline for partner and direct leads, each with its source and owner.</p></div>
+   </div>
+   <div class="grid c2" style="margin-top:16px">
+    <div class="panel"><div class="between" style="margin-bottom:12px"><h3 style="margin:0">Distributor ranking</h3><button class="btn sec" style="height:34px;padding:0 12px" data-atab="dists" type="button">Full table</button></div>
+     <table><tr><th>#</th><th>Distributor</th><th class="r">Supplied</th><th class="r">Score</th></tr>${R.map(x=>`<tr><td>${x.rank}</td><td>${esc(x.d.name)}<div class="small muted">${esc(x.d.city)}</div></td><td class="r tnum">${mt(x.kg)}</td><td class="r tnum"><b>${x.score}</b></td></tr>`).join("")}</table></div>
+    <div class="panel"><h3>Top partners by supply this year</h3>
+     <table><tr><th>Partner</th><th>Tier</th><th class="r">Supplied</th><th class="r">Points</th></tr>${tp.map(([p,kg])=>`<tr><td>${esc(p.name)}<div class="small muted">${esc(p.type)}</div></td><td>${slabP(p).n}</td><td class="r tnum">${mt(kg)}</td><td class="r tnum">${fmt(p.points)}</td></tr>`).join("")}</table>
+     <p class="note">Partners only ever see their own rank.</p></div>
+   </div>
+   <div class="panel" style="margin-top:16px"><div class="between" style="margin-bottom:12px;flex-wrap:wrap"><h3 style="margin:0">Event return</h3>
+     <div class="row">${[["opp","Opportunity source"],["first","First touch"],["shared","Shared"]].map(([k,l])=>`<button class="chip" type="button" data-policy="${k}" aria-pressed="${S.ui.policy===k}">${l}</button>`).join("")}</div></div>
+    <table><tr><th>Event</th><th class="r">Cost</th><th class="r">New contacts</th><th class="r">Reactivated</th><th class="r">Enquiries</th><th class="r">Supplied, credited</th><th class="r">Cost per MT</th><th class="r">Return</th></tr>
+    ${ev.map(r=>`<tr><td><b>${esc(r.ev.name)}</b><div class="small muted">${esc(r.ev.type)}, ${esc(r.ev.when)}</div></td><td class="r tnum">${inr(r.ev.cost)}</td><td class="r tnum">${fmt(r.ev.nw)}</td><td class="r tnum">${r.ev.re}</td><td class="r tnum">${r.enq}</td><td class="r tnum">${fmt(r.kg/1000,1)} MT</td><td class="r tnum">${r.kg?inr(r.ev.cost/(r.kg/1000)):"—"}</td><td class="r tnum">${r.kg&&r.ev.cost?fmt((r.kg*D().cfg.margin-r.ev.cost)/r.ev.cost*100,0)+"%":"—"}</td></tr>`).join("")}
+    <tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td class="r tnum"><b>${fmt(ev.reduce((a,r)=>a+r.kg,0)/1000,1)} MT</b></td><td></td><td></td></tr></table>
+    <p class="note">Each supplied MT is credited once, split by the selected policy. Return uses ₹${D().cfg.margin}/kg margin from Programme rules, a placeholder to confirm with finance.</p></div>
+   <div class="panel" style="margin-top:16px"><h3>Recent activity</h3><div class="list">${D().audit.slice(0,8).map(x=>`<div class="small" style="padding:7px 0;border-bottom:1px solid var(--g100)"><span class="muted">${x.t}</span> <b>${esc(x.who)}</b> ${esc(x.what)}</div>`).join("")}</div></div>`;
+}
+function aVerify(){
+  const Q=queue();
+  if(!Q.length) return `<div class="empty"><b>Queue is clear</b><p>New enquiries from partners (portal or WhatsApp) and distributor referrals land here for checks before they reach sales. Submit one from the Partner or Distributor screen.</p></div>`;
+  return Q.map(e=>{
+    const dup=findDup(e.project,e.location,e.id);
+    const same=e.client?D().enq.filter(x=>x.id!==e.id&&!x.rejected&&x.client.toLowerCase()===e.client.toLowerCase()):[];
+    const who=e.by?P(e.by):null;
+    const rep=repFor(e.location);
+    return `<div class="grid c2" style="margin-bottom:24px"><div class="panel"><div class="small muted">${e.id}, ${who?`from ${esc(who.name)}, ${esc(who.type)}`:`referred by ${esc(DI(e.byDist).name)}`}, ${esc(e.channel)}</div><h2 style="font-size:26px;margin:6px 0 16px">${esc(e.project)}</h2>
+     <dl class="kv"><dt>Location</dt><dd>${esc(e.location)}</dd><dt>Client given</dt><dd>${esc(e.client||"Not given")}</dd><dt>System</dt><dd>${esc(e.system)}</dd><dt>Purchase</dt><dd>${esc(e.procure)}</dd>${e.eventId?`<dt>Event</dt><dd>${esc(EV(e.eventId).name)}</dd>`:""}</dl>
+     <div class="hr"></div>
+     <div class="grid c2" style="gap:10px"><div class="field" style="margin:0"><label for="est-${e.id}">Estimated requirement (kg)</label><input id="est-${e.id}" type="number" value="${e.estKg}"></div>
+      <div class="field" style="margin:0"><label for="rep-${e.id}">Route to</label><select id="rep-${e.id}">${["Rohit Sharma","Sneha Pillai","Arjun Malhotra"].map(r=>`<option ${r===rep?"selected":""}>${r}</option>`).join("")}</select></div></div>
+     ${e.channel==="WhatsApp"?`<p class="note">Fields read from the WhatsApp message link back to the original for checking.</p>`:""}</div>
+    <div class="panel"><h3>Checks</h3><div class="list">
+      <div class="item" style="cursor:default"><div class="main"><div class="t">${who?"Partner verified":"Authorised distributor"}</div><div class="s">${who?(who.status==="Active"?"OTP and consent recorded":"Status: "+who.status):esc(DI(e.byDist).name)}</div></div><span class="status green">Pass</span></div>
+      <div class="item" style="cursor:default"><div class="main"><div class="t">Existing project at this site</div><div class="s">${dup?`Similar: ${esc(dup.project)}, ${esc(dup.location)} (${dup.id})`:"No partner or sales record nearby with a similar name"}</div></div><span class="status ${dup?"amber":"green"}">${dup?"Possible duplicate":"None"}</span></div>
+      <div class="item" style="cursor:default"><div class="main"><div class="t">Client match</div><div class="s">${same.length?`${esc(same[0].client)}: ${same.length} existing project${same.length>1?"s":""}`:"New client"}</div></div><span class="status blue">${same.length?"Same client, new project":"New"}</span></div>
+      <div class="item" style="cursor:default"><div class="main"><div class="t">Routing rule</div><div class="s">${esc(e.location)} goes to ${rep}</div></div><span class="status">Ready</span></div></div>
+     <button class="btn block lg" style="margin-top:16px" data-act="validate" data-e="${e.id}" type="button">Validate and route</button>
+     <div class="row" style="margin-top:8px;flex-wrap:nowrap">${dup&&who?`<button class="btn sec" style="flex:1" data-act="markDup" data-e="${e.id}" data-t="${dup.id}" type="button">Merge as contribution</button>`:""}<button class="btn sec" style="flex:1" data-act="rejectEnq" data-e="${e.id}" type="button">Reject</button></div>
+     ${same.length?`<p class="note">Fresh attribution: a new project for an existing client does not carry over credit from its other projects.</p>`:""}</div></div>`}).join("");
+}
+function aContrib(){
+  const CL=claims(), RD=ready();
+  const btn=(act,e,i,l,sec)=>`<button class="btn ${sec?"sec":""}" style="height:34px;padding:0 12px" data-act="${act}" data-e="${e}" data-i="${i}" type="button">${l}</button>`;
+  return `<div class="panel white"><h3>Claims to review</h3>
+    ${CL.length?`<table><tr><th>Partner</th><th>Enquiry</th><th>Contribution and evidence</th><th>Decision</th></tr>${CL.map(([e,c,i])=>{const p=P(c.pid);return `<tr><td><b>${esc(p.name)}</b><div class="small muted">${esc(p.type)}, ${slabP(p).n}</div></td><td>${esc(e.project)}<div class="small muted">${e.id}. Source: ${e.by&&e.by!==c.pid?"another partner":esc(e.source)}</div></td><td>${CTYPE[c.type]}<div class="small muted">${esc(c.evidence)}</div></td>
+      <td><div class="row" style="gap:6px">${btn("approveC",e.id,i,"Approve")}${c.status==="Pending"?btn("evidC",e.id,i,"Ask for evidence",1):`<span class="status amber">Evidence requested</span>`}${btn("rejectC",e.id,i,"Reject",1)}</div></td></tr>`}).join("")}</table>`
+    :`<p class="muted small">No claims waiting. Claims arrive when a partner records help on a project INDIGO already has.</p>`}
+    <p class="note">Partners never see each other's claims or points.</p></div>
+   <div class="panel white" style="margin-top:16px"><h3>Points ready for approval</h3>
+    ${RD.length?RD.map(e=>{const cs=e.contrib.map((c,i)=>[c,i]).filter(([c])=>c.pid!=="sales"&&c.status==="Approved"&&c.reward!=="credited");const sub=cs.some(([c])=>c.reward==="submitted");
+      return `<div style="margin-bottom:18px"><div class="between"><b>${esc(e.project)}</b><span class="small muted">${e.id}, ${mt(sup(e))} supplied</span></div>
+      <table style="margin-top:6px"><tr><th>Partner</th><th>Contribution</th><th class="r">Points</th><th></th></tr>${cs.map(([c,i])=>{const p=P(c.pid);return `<tr><td>${esc(p.name)}<div class="small muted">${slabP(p).n}, ${slabP(p).m}×</div></td><td>${CTYPE[c.type]}</td><td class="r">${c.reward?`<b class="tnum">${fmt(pts(e,c))}</b>`:`<input class="inline-num" type="number" data-alloc="${e.id}|${i}" value="${pts(e,c)}" aria-label="Points for ${esc(p.name)}"><div class="small muted">Rule: ${fmt(rulePts(e,c))}</div>`}</td><td>${c.reward==="submitted"?`<span class="tag amber">Awaiting checker</span>`:""}</td></tr>`}).join("")}</table>
+      <div style="margin-top:10px">${sub?`<button class="btn" data-act="checker" data-e="${e.id}" type="button">Approve and credit (Vikram, checker)</button>`:`<button class="btn" data-act="maker" data-e="${e.id}" type="button">Submit for approval (Neha, maker)</button>`}</div></div>`}).join("")
+    :`<p class="muted small">Nothing waiting. Points become ready when the distributor confirms full delivery.</p>`}
+    <p class="note">Points = supplied kg × ${D().cfg.base} × Copper Club multiplier × contribution weight. Admin can change the number before submitting; the change and the rule value go to the audit trail. The maker cannot approve their own submission.</p></div>
+   <div class="panel" style="margin-top:16px"><h3>Audit trail</h3><div class="list" style="max-height:280px;overflow:auto">${D().audit.map(x=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--g100)"><span class="muted">${x.t}</span> <b>${esc(x.who)}</b> ${esc(x.what)}</div>`).join("")}</div></div>`;
+}
+function aPartners(){
+  const f=funnel();
+  const L=D().partners.filter(p=>S.ui.pf==="All"||p.status===S.ui.pf);
+  const p=P(S.ui.psel)||L[0];
+  const col=s=>s==="Active"?"green":s==="Inactive"?"red":"amber";
+  return `<div class="grid c5" style="margin-bottom:24px">${f.map(x=>`<div class="panel kpi" style="padding:16px"><div class="l">${x[0]}</div><div class="big tnum" style="font-size:26px">${fmt(x[1])}</div></div>`).join("")}</div>
+   <div class="row" style="margin-bottom:16px">${["All","Active","Invited","Prospect","Inactive"].map(s=>`<button class="chip" type="button" data-pf="${s}" aria-pressed="${S.ui.pf===s}">${s}</button>`).join("")}<span style="flex:1"></span><button class="btn" data-act="modal" data-m="addPartner" type="button">${I.plus} Add partner</button></div>
+   <div class="split"><div class="list">${L.map(x=>`<button class="item ${p&&p.id===x.id?"sel":""}" type="button" data-psel="${x.id}"><div class="av">${ini(x.name)}</div><div class="main"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.type)}, ${esc(x.company)}</div></div><span class="status ${col(x.status)}">${x.status}</span></button>`).join("")||`<div class="empty"><b>No partners with this status</b></div>`}</div>
+   <div>${p?partnerDetail(p):""}</div></div>`;
+}
+function partnerDetail(p){
+  const life=["Prospect","Invited","Registered","Verified","Active"];
+  const rows=myEnq(p).map(e=>{const c=e.contrib.find(x=>x.pid===p.id);return [e.created,e.project,c?CTYPE[c.type]:CTYPE.intro,e.by===p.id?stName(e):c.status,c&&c.reward==="credited"?fmt(c.pts):c&&c.status==="Approved"&&done(e)?fmt(pts(e,c))+" pending":"—"]});
+  const kg=annualKg(p), sl=slabP(p);
+  return `<h2 style="font-size:28px;letter-spacing:-.03em">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 16px">${esc(p.type)}, ${esc(p.company)}, ${esc(p.city)}. ${esc(p.mobile)}${p.code?`. ${p.code}`:""}</p>
+   <div class="row" style="margin-bottom:20px">${life.map(s=>{const on=p.status==="Inactive"||p.status==="Active"||life.indexOf(p.status)>=life.indexOf(s);return `<span class="tag" style="${on?"background:#000;color:#fff":""}">${s}</span>`}).join("")}${p.status==="Inactive"?`<span class="tag red">Inactive</span>`:""}</div>
+   ${p.status==="Prospect"?`<div class="panel" style="margin-bottom:16px"><h3>Send invitation</h3><div class="field"><label for="ch">Channel</label><select id="ch"><option>WhatsApp, approved template</option><option>Email</option><option>SMS</option></select></div><button class="btn" data-act="invite" data-p="${p.id}" type="button">Send invitation link</button><p class="note">The link opens the partner portal in the browser. The OTP happens when they first act.</p></div>`:""}
+   <div class="panel"><h3>Engagement history</h3>
+    ${p.touches.length?`<ul class="tl">${p.touches.map(t=>`<li class="${t.dim?"dim":""}"><b>${esc(t.ev)}</b><div class="w">${esc(t.when)}. ${esc(t.role)}</div><span class="tag" style="margin-top:4px">${esc(t.kind)}</span></li>`).join("")}</ul>`:`<p class="muted small">No engagement yet.</p>`}
+    <p class="note">First contact, later engagement and the source of each enquiry are stored separately, so one event never takes all the credit.</p></div>
+   <div class="panel" style="margin-top:16px"><div class="between" style="margin-bottom:12px;flex-wrap:wrap"><h3 style="margin:0">Lifetime contributions</h3>${p.status==="Active"||p.status==="Inactive"?`<span class="tag">Copper Club ${sl.n}, ${fmt(kg/1000,1)} MT this year</span>`:""}</div>
+    ${rows.length?`<table><tr><th>When</th><th>Project</th><th>Contribution</th><th>Outcome</th><th class="r">Points</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td class="r tnum">${r[4]}</td></tr>`).join("")}</table>`:`<p class="muted small">No contributions yet.</p>`}
+    <p class="note">Kept for the partner's whole relationship with INDIGO, including lost and duplicate enquiries.</p></div>`;
+}
+function aDists(){
+  const R=ranking(), w=D().cfg.dw;
+  return `<div class="panel white"><table><tr><th>#</th><th></th><th>Distributor</th><th class="r">Supplied</th><th class="r">Win rate</th><th class="r">Quote time</th><th class="r">On-time delivery</th><th class="r">Proof on time</th><th class="r">Score</th></tr>
+    ${R.map(x=>`<tr><td><b>${x.rank}</b></td><td>${moveTag(x)}</td><td><b>${esc(x.d.name)}</b><div class="small muted">${esc(x.d.city)}. ${x.quoted} quotes, ${x.won} won</div></td><td class="r tnum">${mt(x.kg)}</td><td class="r tnum">${fmt(x.win,0)}%</td><td class="r tnum">${fmt(x.resp,1)} h</td><td class="r tnum">${fmt(x.ot,0)}%</td><td class="r tnum">${fmt(x.pf,0)}%</td><td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap;gap:8px"><div class="meter" style="width:70px"><i style="width:${x.score}%"></i></div><b class="tnum">${x.score}</b></div></td></tr>`).join("")}</table>
+    <p class="note">Arrows show movement since the start of the quarter. Each distributor sees only its own rank and score.</p></div>
+   <div class="grid c2" style="margin-top:16px">
+    <div class="panel"><h3>How the score is built</h3><table>${Object.keys(DW_LABEL).map(k=>`<tr><td>${DW_LABEL[k]}</td><td class="small muted">${{vol:"MT delivered this year, against the top distributor",win:"Orders won out of quotations sent",resp:"Average hours from request to quotation",ontime:"Deliveries on the committed date",proof:"Signed challan uploaded within 48 hours"}[k]}</td><td class="r tnum">${w[k]}%</td></tr>`).join("")}</table>
+     <p class="note">Weights can be changed in Programme rules.</p></div>
+    <div class="panel"><h3>What the rank is used for</h3><ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>Higher-ranked distributors are listed first when sales requests quotations.</li><li>Distributor of the quarter recognition at INDIGO events.</li><li>Quarterly review for any distributor scoring below 50.</li><li>Incentive slabs, if INDIGO adds them, can follow the same score.</li></ul>
+     <p class="note">These uses are proposals to agree with INDIGO.</p></div></div>`;
+}
+function aEvents(){
+  const ev=EV(S.ui.evsel)||D().events[0];
+  const card=CARDS[D().scanIdx%CARDS.length];
+  return `<div class="between" style="margin-bottom:16px"><span class="muted small">${D().events.length} events</span><button class="btn" data-act="modal" data-m="newEvent" type="button">${I.plus} Create event</button></div>
+   <div class="split"><div class="list">${D().events.map(x=>`<button class="item ${x.id===ev.id?"sel":""}" type="button" data-evsel="${x.id}"><div class="av" style="${x.status==="Live"?"background:#000;color:#fff":""}">${ini(x.name)}</div><div class="main"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.type)}, ${esc(x.when)}. ${fmt(x.nw)} new contacts.</div></div><span class="status ${x.status==="Live"?"green":""}">${x.status}</span></button>`).join("")}</div>
+   <div><h2 style="font-size:26px;letter-spacing:-.03em">${esc(ev.name)}</h2><p class="muted" style="margin:4px 0 16px">${esc(ev.type)}${ev.city?`, ${esc(ev.city)}`:""}, ${esc(ev.when)}. Cost ${inr(ev.cost)}.${ev.code?` Code ${ev.code}.`:""}</p>
+    <div class="mini" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px"><div><b class="tnum">${fmt(ev.nw)}</b><span>New contacts</span></div><div><b class="tnum">${ev.re}</b><span>Reactivated</span></div><div><b class="tnum">${evRows().find(r=>r.ev.id===ev.id).enq}</b><span>Enquiries</span></div></div>
+    ${ev.status!=="Live"?`<div class="panel"><p class="muted small">This event is closed. Its contacts and enquiries stay linked for event return.</p></div>`:`
+    <div class="grid c2">
+     <div class="panel"><h3>Attendee list</h3>
+      ${ev.imported?`<table><tr><td>Rows in file</td><td class="r tnum">42</td></tr><tr><td>New contacts saved as prospects</td><td class="r tnum">28</td></tr><tr><td>Matched existing partners</td><td class="r tnum">14</td></tr><tr><td>Dormant partners reactivated</td><td class="r tnum">3</td></tr></table>
+        <p class="note">Prospects receive an invitation only through an approved channel.</p>`
+      :`<p class="muted small" style="margin-bottom:14px">Upload the registration desk's Excel. Rows are matched to the partner database by mobile and email.</p><button class="btn" data-act="import" data-ev="${ev.id}" type="button">${I.up} Import attendees.xlsx</button>`}</div>
+     <div class="panel"><h3>Visiting card capture</h3>
+      <div class="vcard">${S.ui.scanning?'<div class="scanline"></div>':""}<b>${esc(card.name)}</b>${esc(card.title)}<br><br>${esc(card.company)}<br>${esc(card.mobile)}</div>
+      <button class="btn" style="margin-top:14px" data-act="scan" data-ev="${ev.id}" type="button" ${S.ui.scanning?"disabled":""}>${I.scan} Scan card</button>
+      <p class="note">Extraction is simulated. Staff confirm each field before saving. Each scan saves a prospect with this event as the source.</p>
+      <div class="hr"></div><div class="row" style="flex-wrap:nowrap"><div style="width:64px;height:64px;background:#000;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:11px;flex:none">QR</div><div class="small muted">Walk-ins scan the event QR to self-register as prospects.</div></div></div>
+    </div>`}</div></div>`;
+}
+function aRules(){
+  const c=D().cfg;
+  const inp=(k,v,step,sub)=>`<input class="inline-num" type="number" step="${step}" value="${v}" data-cfg="${k}" ${sub?`data-sub="${sub}"`:""} aria-label="${sub||k}">`;
+  const ex=Math.round(3000*c.base*1.25*(c.w.intro/100));
+  return `<div class="grid c2"><div class="panel"><h3>INDIGO Copper Club slabs</h3>
+    <table><tr><th>Tier</th><th class="r">Supplied in 12 months</th><th class="r">Points</th><th>Benefit</th></tr>
+    ${SLABS.map((x,k)=>`<tr><td><b>${x.n}</b></td><td class="r tnum">${k<SLABS.length-1?`${fmt(x.min/1000,0)} to ${fmt(SLABS[k+1].min/1000,0)} MT`:`${fmt(x.min/1000,0)}+ MT`}</td><td class="r tnum">${x.m}×</td><td class="small">${x.b}</td></tr>`).join("")}</table>
+    <p class="note">Technicians and dealers use thresholds one fifth of these. Tiers requalify every 12 months. Rank is shown privately against peers in the same category.</p>
+    <h3 style="margin-top:22px">Points</h3>
+    <table><tr><td>Base points per kg supplied</td><td class="r">${inp("base",c.base,0.5)}</td></tr>
+     <tr><td>Redemption value per point</td><td class="r">₹ ${inp("redeem",c.redeem,0.1)}</td></tr>
+     <tr><td>${CTYPE.intro}</td><td class="r">${inp("w",c.w.intro,10,"intro")} %</td></tr><tr><td>${CTYPE.tech}</td><td class="r">${inp("w",c.w.tech,10,"tech")} %</td></tr><tr><td>${CTYPE.assist}</td><td class="r">${inp("w",c.w.assist,10,"assist")} %</td></tr><tr><td>INDIGO salesperson</td><td class="r muted">Not eligible</td></tr></table>
+    <p class="note">Example: 3 MT supplied, Silver partner, original introduction: 3,000 × ${c.base} × 1.25 × ${c.w.intro}% = ${fmt(ex)} points, about ₹${fmt(ex*c.redeem)}. Points follow kg, so copper price swings don't change them. Illustrative; not agreed with INDIGO.</p></div>
+   <div><div class="panel"><h3>Distributor ranking weights</h3>
+    <table>${Object.keys(DW_LABEL).map(k=>`<tr><td>${DW_LABEL[k]}</td><td class="r">${inp("dw",c.dw[k],5,k)} %</td></tr>`).join("")}</table>
+    <p class="note">Weights are normalised, so they need not add up to 100.</p></div>
+   <div class="panel" style="margin-top:16px"><h3>Programme</h3>
+    <table><tr><td>Enquiry protection period</td><td class="r">${inp("protect",c.protect,15)} days</td></tr>
+     <tr><td>Margin used for event return</td><td class="r">₹ ${inp("margin",c.margin,5)} /kg</td></tr></table>
+    <h3 style="margin-top:22px">Attribution rules</h3>
+    <table><tr><td>New project from a partner</td><td>Original referral</td></tr><tr><td>Sales already knew the project</td><td>Existing opportunity; partner can only assist</td></tr><tr><td>Two partners on one site</td><td>One project, separate contributions</td></tr><tr><td>Same client, new site</td><td>New project, fresh attribution</td></tr><tr><td>Claim without proof</td><td>Pending until evidence is added</td></tr><tr><td>Distributor change</td><td>Reason plus manager approval</td></tr></table>
+    <p class="note">Consultant rewards are non-cash recognition, subject to employer policy, tax and anti-bribery review.</p></div></div></div>`;
+}
+
+/* ================= MODALS ================= */
+function modal(){
+  const m=S.ui.modal; if(!m) return "";
+  const evOpts=`<option value="">None</option>${D().events.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}`;
+  const F=(id,l,v,t)=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" ${t?`type="${t}"`:""} value="${esc(v||"")}"></div>`;
+  const body={
+    salesEnq:`<h3>New enquiry</h3><p class="small muted" style="margin-bottom:16px">A lead from your own visits, a website form or an event. It goes straight into the pipeline.</p>
+      ${F("m-n","Project or site name","Riverfront Commercial Hub")}${F("m-l","Location","Ghatkopar, Mumbai")}${F("m-c","Client or developer","Riverfront Developers")}
+      <div class="grid c2" style="gap:10px"><div class="field"><label for="m-src">Source</label><select id="m-src">${["Direct sales","Exhibition","Website"].map(s=>`<option>${s}</option>`).join("")}</select></div>${F("m-k","Estimate (kg)","4500","number")}</div>
+      <div class="field"><label for="m-ev">Event, if any</label><select id="m-ev">${evOpts}</select></div>
+      <button class="btn lg block" data-act="saveSalesEnq" type="button">Add to pipeline</button>`,
+    distRefer:`<h3>Refer a project</h3><p class="small muted" style="margin-bottom:16px">A project you heard about from a contractor. INDIGO checks it, and you are invited to quote first.</p>
+      ${F("m-n","Project or site name","Pearl Heights")}${F("m-l","Location","Kharghar, Navi Mumbai")}${F("m-c","Client or developer","Pearl Realty")}${F("m-k","Estimate (kg)","2800","number")}
+      <button class="btn lg block" data-act="saveDistRefer" type="button">Send to INDIGO</button>`,
+    addPartner:`<h3>Add partner</h3><p class="small muted" style="margin-bottom:16px">Saved as a prospect. Send the invitation from their record.</p>
+      ${F("m-n","Full name","Nikhil Bhosale")}<div class="grid c2" style="gap:10px"><div class="field"><label for="m-t">Category</label><select id="m-t">${PTYPES.map(([t])=>`<option>${t}</option>`).join("")}</select></div>${F("m-city","City","Mumbai")}</div>
+      ${F("m-co","Company","Bhosale HVAC Design")}${F("m-mob","Mobile","+91 98190 66021")}
+      <div class="field"><label for="m-ev">Source event</label><select id="m-ev">${evOpts}</select></div>
+      <button class="btn lg block" data-act="savePartner" type="button">Save prospect</button>`,
+    newEvent:`<h3>Create event</h3><p class="small muted" style="margin-bottom:16px">Contacts captured at the event are credited to it.</p>
+      ${F("m-n","Event name","Nagpur Contractors Meet")}<div class="grid c2" style="gap:10px"><div class="field"><label for="m-t">Type</label><select id="m-t">${["Seminar","Exhibition","Dealer meet","Contractor meet","Training"].map(x=>`<option>${x}</option>`).join("")}</select></div>${F("m-city","City","Nagpur")}</div>
+      <div class="grid c2" style="gap:10px">${F("m-d","Date","20 Jan 2027")}${F("m-cost","Budget (₹)","60000","number")}</div>
+      <button class="btn lg block" data-act="saveEvent" type="button">Create event</button>`
+  }[m];
+  return `<div class="modal-bg" data-act="closeModal"><div class="modal" role="dialog" aria-modal="true"><div class="between" style="margin-bottom:4px"><span></span><button class="btn sec" style="height:32px;padding:0 12px" data-act="closeModal" type="button">Close</button></div>${body}</div></div>`;
+}
+
+/* ================= ACTIONS ================= */
+function newEnq(o){const e=EQ(Object.assign({id:nextId(),created:today()},o));D().enq.push(e);return e}
+function partnerSubmit(p,f,channel){
+  const e=newEnq({project:f.name,location:f.location,client:f.client||"",system:f.system||"VRF / VRV",procure:f.procure||"3 to 6 months",estKg:f.estKg||3000,
+    source:"Partner referral",channel,by:p.id,eventId:p.lastEv||null,rep:repFor(f.location),validated:false,
+    sh:p.cat==="consultant"?{consultant:p.name+", "+p.company}:p.cat==="contractor"?{contractor:p.company}:{},
+    contrib:[C(p.id,"intro",(channel==="WhatsApp"?"WhatsApp forward":"Original referral record")+", "+today(),"Pending")]});
+  if(p.status==="Inactive"){p.status="Active";p.touches.push({ev:"Reactivated",when:today(),role:"Came back with a new enquiry",kind:"Reactivation"})}
+  p.touches.push({ev:"Enquiry: "+f.name,when:today(),role:(channel==="WhatsApp"?"Forwarded on WhatsApp":"Submitted on the portal")+(e.eventId?`. Opportunity source: ${EV(e.eventId).name}`:""),kind:"Opportunity"});
+  log(p.name,`submitted ${f.name} (${e.id}) via ${channel}`);
+  return e;
+}
+function activate(p){
+  p.status="Active";
+  if(!p.code){const n=D().partners.filter(x=>x.code).length+140;p.code=`INP-${p.city.slice(0,3).toUpperCase()}-0${n}`}
+  p.touches.push({ev:"Verified and joined",when:today(),role:"OTP and consent recorded",kind:"Registration"});
+  log(p.name,"verified mobile and accepted programme terms");
+}
+function readForm(){return {name:val("f-n"),location:val("f-l"),client:val("f-c"),system:val("f-s"),procure:val("f-p")}}
+function setC(el,st){const e=EN(el.dataset.e),c=e.contrib[+el.dataset.i];c.status=st;log("Neha",`${st.toLowerCase()}: ${cname(c)} on ${e.project}`);render()}
+const A={
+  reset(){if(!confirm("Reset all demo data? Everything created in this demo will be removed."))return;try{localStorage.removeItem(KEY)}catch(e){}S.db=null;load();Object.assign(S.ui,{pe:null,form:false,sheet:null,modal:null,dsel:null});render();toast("Demo data reset")},
+  modal(el){S.ui.modal=el.dataset.m;render();setTimeout(()=>{const f=document.querySelector(".modal input");if(f)f.focus()},30)},
+  closeModal(){S.ui.modal=null;render()},
+  /* partner */
+  startForm(){S.ui.form=true;S.ui.formStart=Date.now();S.ui.pe=null;render();setTimeout(()=>{const f=$("#f-n");if(f)f.focus()},30)},
+  cancelForm(){S.ui.form=false;render()},
+  pBack(){S.ui.pe=null;render()},
+  fillNew(){const x=DEMO_NEW.find(d=>!D().enq.some(e=>e.project===d.name))||DEMO_NEW[0];$("#f-n").value=x.name;$("#f-l").value=x.location;$("#f-c").value=x.client},
+  fillDup(){const p=P(S.ui.pid);const e=D().enq.find(x=>x.validated&&!x.lost&&!x.rejected&&x.by!==p.id&&!x.contrib.some(c=>c.pid===p.id));if(!e){toast("No other project to use as a duplicate.");return}$("#f-n").value=e.project;$("#f-l").value=e.location;$("#f-c").value=""},
+  submitEnq(){
+    const p=P(S.ui.pid), f=readForm();
+    if(!f.name||!f.location){toast("Add a project name and location.");return}
+    const dup=findDup(f.name,f.location);
+    if(dup){
+      if(dup.by===p.id||dup.contrib.some(c=>c.pid===p.id)){toast("You have already recorded this project.");return}
+      S.ui.pending={dup:dup.id};S.ui.dupId=dup.id;
+      if(p.status==="Invited"){S.ui.sheet="otp";render();return}
+      S.ui.sheet="dup";render();return;
+    }
+    if(p.status==="Invited"){S.ui.pending={form:f};S.ui.sheet="otp";render();return}
+    const e=partnerSubmit(p,f,"Portal");S.ui.form=false;S.ui.ptab="home";render();toast(`Enquiry submitted: ${e.id}. INDIGO will verify it.`);
+  },
+  joinOnly(){S.ui.pending=null;S.ui.sheet="otp";render()},
+  verifyOtp(){
+    const p=P(S.ui.pid);
+    if(val("otp")!=="123456"){toast("Code does not match. Use 123456.");return}
+    if(!$("#c1").checked){toast("Accept the programme terms to continue.");return}
+    activate(p);const pd=S.ui.pending;S.ui.pending=null;
+    if(pd&&pd.form){const e=partnerSubmit(p,pd.form,"Portal");S.ui.form=false;S.ui.sheet=null;S.ui.ptab="home";render();toast(`Verified. Enquiry submitted: ${e.id}`);return}
+    if(pd&&pd.dup){S.ui.sheet="dup";render();return}
+    S.ui.sheet=null;S.ui.form=false;S.ui.ptab="home";render();toast("Welcome to INDIGO Copper Club");
+  },
+  closeSheet(){S.ui.sheet=null;render()},
+  submitClaim(){
+    const p=P(S.ui.pid), e=EN(S.ui.dupId);
+    e.contrib.push(C(p.id,$("#ct").value,"Claim: "+val("ce"),"Pending"));
+    p.touches.push({ev:"Contribution: "+e.project,when:today(),role:"Recorded help on a project INDIGO already had",kind:"Opportunity"});
+    log(p.name,"recorded a contribution claim on "+e.id);
+    S.ui.sheet=null;S.ui.form=false;S.ui.ptab="enq";S.ui.pe=e.id;render();toast("Contribution recorded. INDIGO will review it.");
+  },
+  addEvidence(el){const p=P(S.ui.pid),e=EN(el.dataset.e),c=e.contrib.find(x=>x.pid===p.id);c.status="Pending";c.evAdded=true;c.evidence+=" + photo of signed meeting minutes";log(p.name,"added evidence on "+e.project);render();toast("Evidence added. INDIGO will review it.")},
+  redeem(){toast("Redemption is simulated in this prototype.")},
+  statement(){toast("Statement PDF generated (simulated).")},
+  /* whatsapp */
+  waNew(){
+    const p=P(S.ui.pid),w=waState(p);
+    const x=WA_NEW.find(m=>!D().enq.some(e=>e.project===m.d.project));
+    if(!x){toast("All sample messages are used. Reset demo data to reuse them.");return}
+    w.msgs.push({me:true,fwd:true,t:x.t,file:x.file});S.ui.waBusy=true;render();
+    setTimeout(()=>{S.ui.waBusy=false;w.msgs.push({t:"Here is what I read. Please confirm."});w.msgs.push({kind:"draft",d:x.d,open:true});render()},1100);
+  },
+  waConfirm(el){
+    const p=P(S.ui.pid),w=waState(p),m=w.msgs[+el.dataset.i];m.open=false;
+    w.msgs.push({me:true,t:"Confirm"});
+    const dup=findDup(m.d.project,m.d.location);
+    if(dup){w.msgs.push({t:`INDIGO already has ${dup.project}. Open the portal to record how you are helping.`});render();return}
+    const e=partnerSubmit(p,{name:m.d.project,location:m.d.location,client:m.d.client,system:m.d.system.startsWith("VRF")?"VRF / VRV":m.d.system,procure:m.d.procure,estKg:m.d.estKg},"WhatsApp");
+    w.msgs.push({t:`Registered as ${e.id}. INDIGO will verify it within 4 business hours. Updates will come here.`});render();
+  },
+  waEdit(){toast("Opens the same enquiry form in the portal, already filled in.")},
+  waUpdate(){
+    const p=P(S.ui.pid),w=waState(p);
+    const e=D().enq.find(x=>x.validated&&!x.lost&&!x.rejected&&!x.order&&x.by!==p.id&&!x.contrib.some(c=>c.pid===p.id));
+    if(!e){toast("No open project left to update in this demo.");return}
+    w.msgs.push({me:true,fwd:true,t:`${e.project}, ${e.location}: contractor finalised as CoolTech Engineers. They want copper tube rates this week.`});S.ui.waBusy=true;render();
+    setTimeout(()=>{S.ui.waBusy=false;w.msgs.push({kind:"ask",eid:e.id,open:true});render()},1100);
+  },
+  waAssist(el){
+    const p=P(S.ui.pid),w=waState(p),m=w.msgs[+el.dataset.i];m.open=false;const e=EN(m.eid);
+    e.contrib.push(C(p.id,"assist","WhatsApp forward: introduced contractor CoolTech Engineers","Pending"));
+    p.touches.push({ev:"Contribution: "+e.project,when:today(),role:"Assisted conversion, from WhatsApp",kind:"Opportunity"});
+    w.msgs.push({me:true,t:"Yes, I introduced the contractor"});
+    w.msgs.push({t:"Noted. INDIGO already had this project, so this is recorded as an assisted conversion, pending review. Points follow only after verified supply."});
+    log(p.name,"claimed assisted conversion on "+e.project);render();
+  },
+  waNo(el){const p=P(S.ui.pid),w=waState(p);w.msgs[+el.dataset.i].open=false;w.msgs.push({me:true,t:"No, just sharing"});w.msgs.push({t:"Thanks. Shared with the INDIGO salesperson for this project."});render()},
+  waStatus(){
+    const p=P(S.ui.pid),w=waState(p);const L=myEnq(p).filter(e=>stg(e)>=0).slice(0,4);
+    const kg=annualKg(p),f=fac(p),t=slabOf(kg*f),n=SLABS.find(x=>x.min>kg*f);
+    w.msgs.push({me:true,t:"status"});
+    w.msgs.push({html:true,t:`<b>Your enquiries</b><br>${L.map(e=>{const c=e.contrib.find(x=>x.pid===p.id);return esc(e.project)+": "+(e.by===p.id?stName(e).toLowerCase():"your contribution is "+c.status.toLowerCase())}).join("<br>")||"None yet"}<br><br>Copper Club: ${t.n}${n?`, ${fmt((n.min/f-kg)/1000,1)} MT to ${n.n}`:""}`});render();
+  },
+  /* sales */
+  toggleMine(){S.ui.mine=!S.ui.mine;render()},
+  register(el){const e=EN(el.dataset.e);const u=new Date(Date.now()+D().cfg.protect*864e5);e.registered={date:today(),until:u.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};log("Rohit Sharma","registered "+e.project);render();toast(`Registered. Protected until ${e.registered.until}.`)},
+  saveStake(el){const e=EN(el.dataset.e);e.sh.contractor=val("sh-c")||e.sh.contractor;e.sh.buyer=val("sh-b")||e.sh.buyer;if(!e.sh.developer&&e.client)e.sh.developer=e.client;log("Rohit Sharma","mapped stakeholders on "+e.project);render()},
+  rfq(el){const e=EN(el.dataset.e);const ids=D().dists.filter(d=>{const c=$("#rfq-"+d.id);return c&&c.checked}).map(d=>d.id);if(!ids.length){toast("Pick at least one distributor.");return}
+    e.rfq=ids;e.quotes=ids.map(d=>({d,revs:[]}));log("Rohit Sharma",`requested quotations on ${e.project} from ${ids.length} distributor${ids.length>1?"s":""}`);render();toast("Requests sent. Open the Distributor screen to quote.")},
+  confirmDist(el){const e=EN(el.dataset.e);e.dist=$("#own").value;e.distReason=$("#ownr").value;e.distHistory.push({when:today(),who:"Rohit Sharma",what:"Confirmed "+DI(e.dist).name,why:e.distReason});
+    if(!e.contrib.some(c=>c.pid==="sales"))e.contrib.push({pid:"sales",name:e.rep,type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"});log("Rohit Sharma",`confirmed ${DI(e.dist).name} on ${e.project}`);render()},
+  showChange(el){S.ui.chg=el.dataset.e;render()},
+  hideChange(){S.ui.chg=null;render()},
+  addRfq(el){const e=EN(el.dataset.e),d=val("add-d");if(!d)return;e.rfq.push(d);e.quotes.push({d,revs:[]});log("Rohit Sharma",`asked ${DI(d).name} to quote on ${e.project}`);render();toast(`Request sent to ${DI(d).name}. It appears on their Distributor screen.`)},
+  reqChange(el){const e=EN(el.dataset.e);e.change={to:$("#ch-to").value,why:$("#ch-why").value,note:val("ch-note"),by:"Rohit Sharma",status:"Awaiting approval"};S.ui.chg=null;log("Rohit Sharma",`requested a change to ${DI(e.change.to).name} on ${e.project}`);render();toast("Sent to the regional manager for approval")},
+  rejectChange(el){const e=EN(el.dataset.e),ch=e.change;ch.status="Rejected";e.distHistory.push({when:today(),who:"Kavita Iyer, regional manager",what:"Change to "+DI(ch.to).name+" not approved",why:ch.why,dim:true});log("Kavita Iyer","rejected distributor change on "+e.project);render()},
+  approveChange(el){const e=EN(el.dataset.e),ch=e.change;ch.status="Approved";e.distHistory.push({when:today(),who:"Kavita Iyer, regional manager",what:"Reassigned to "+DI(ch.to).name,why:ch.why});
+    if(!e.rfq.includes(ch.to)){e.rfq.push(ch.to);e.quotes.push({d:ch.to,revs:[]})}e.dist=ch.to;e.distReason=ch.why;log("Kavita Iyer","approved distributor change on "+e.project);render();toast("Reassigned. Both distributors' records are kept.")},
+  markLost(el){const e=EN(el.dataset.e);e.lost=$("#lost-"+e.id).value;log("Rohit Sharma",`marked ${e.project} as lost: ${e.lost}`);render()},
+  saveSalesEnq(){const n=val("m-n"),l=val("m-l");if(!n||!l){toast("Add a project name and location.");return}
+    const dup=findDup(n,l);if(dup){toast(`Already in the pipeline: ${dup.project} (${dup.id}).`);return}
+    const e=newEnq({project:n,location:l,client:val("m-c"),estKg:+val("m-k")||3000,source:val("m-src"),channel:val("m-src")==="Direct sales"?"Sales":val("m-src")==="Website"?"Website form":"Event desk",eventId:val("m-ev")||null,rep:"Rohit Sharma"});
+    log("Rohit Sharma","added "+n+" to the pipeline");S.ui.modal=null;S.ui.sid=e.id;S.ui.src="All";render();toast(`${e.id} added. Register it to start protection.`)},
+  /* distributor */
+  quote(el){const e=EN(el.dataset.e),d=S.ui.did;let q=e.quotes.find(x=>x.d===d);if(!q){q={d,revs:[]};e.quotes.push(q)}
+    const r={kg:+val("qk"),rate:+val("qr"),valid:+val("qv")||7};if(!(r.kg>0&&r.rate>0)){toast("Enter quantity and rate.");return}
+    q.revs.push(r);log(DI(d).name,`quoted ₹${r.rate}/kg on ${e.project} (revision ${q.revs.length})`);render();
+    toast(r.rate<870||r.rate>950?"Submitted. Rate is outside the price band, so INDIGO will approve it.":q.revs.length>1?`Revision ${q.revs.length} submitted`:"Quotation submitted")},
+  order(el){const e=EN(el.dataset.e);const kg=+val("pk");if(!(kg>0)){toast("Enter the ordered quantity.");return}e.order={po:val("po"),kg};log(DI(e.dist).name,`recorded PO for ${mt(kg)} on ${e.project}`);render()},
+  dispatch(el){const e=EN(el.dataset.e);const kg=Math.min(+val("dk")||0,e.order.kg-disp(e));if(!(kg>0)){toast("Enter a quantity to dispatch.");return}
+    const pre=DI(e.dist).name.split(" ").map(w=>w[0]).join("").slice(0,3).toUpperCase();
+    e.dispatches.push({kg,inv:`${pre}/INV/${4471+D().enq.reduce((a,x)=>a+x.dispatches.length,0)}`,ok:false,proof:false});log(DI(e.dist).name,`dispatched ${mt(kg)} for ${e.project}`);render()},
+  deliver(el){const e=EN(el.dataset.e),k=+el.dataset.i,x=e.dispatches[k];const pf=$("#pf-"+k);x.ok=true;x.proof=!!(pf&&pf.checked);
+    log(DI(e.dist).name,`confirmed delivery of ${mt(x.kg)} on ${e.project}${x.proof?", challan uploaded":""}`);render();
+    toast(done(e)?(e.contrib.some(c=>c.pid!=="sales"&&c.status==="Approved")?"Fully supplied. Partner points are ready for approval.":"Fully supplied."):"Delivery confirmed")},
+  saveDistRefer(){const n=val("m-n"),l=val("m-l");if(!n||!l){toast("Add a project name and location.");return}
+    const d=S.ui.did;const e=newEnq({project:n,location:l,client:val("m-c"),estKg:+val("m-k")||3000,source:"Distributor referral",channel:"Distributor",byDist:d,rep:repFor(l),validated:false});
+    log(DI(d).name,"referred "+n);S.ui.modal=null;S.ui.dsel=e.id;render();toast(`Sent to INDIGO as ${e.id}`)},
+  /* admin */
+  validate(el){const e=EN(el.dataset.e);e.estKg=+val("est-"+e.id)||e.estKg;e.rep=val("rep-"+e.id)||e.rep;e.validated=true;
+    e.contrib.forEach(c=>{if(e.by&&c.pid===e.by&&c.type==="intro")c.status="Approved"});
+    if(e.byDist&&!e.rfq.length){}
+    log("Neha",`validated ${e.project} and routed it to ${e.rep}`);S.ui.sid=e.id;render();toast(`Validated and routed to ${e.rep}`)},
+  markDup(el){const e=EN(el.dataset.e),t=EN(el.dataset.t);e.rejected="Duplicate of "+t.id;
+    t.contrib.push(C(e.by,"tech","Submitted as a new enquiry on "+e.created+"; matched to the existing project","Pending"));
+    log("Neha",`merged ${e.id} into ${t.project} as a contribution claim`);render();toast("Merged. The partner's help is now a claim to review.")},
+  rejectEnq(el){const e=EN(el.dataset.e);e.rejected="Not a valid enquiry";log("Neha","rejected "+e.id);render()},
+  approveC(el){setC(el,"Approved")},
+  evidC(el){setC(el,"Evidence requested")},
+  rejectC(el){setC(el,"Rejected")},
+  maker(el){const e=EN(el.dataset.e);e.contrib.forEach(c=>{if(c.pid!=="sales"&&c.status==="Approved"&&!c.reward){c.override=pts(e,c);c.reward="submitted"}});log("Neha","submitted points on "+e.project+" for approval");render()},
+  checker(el){const e=EN(el.dataset.e);e.contrib.forEach(c=>{if(c.reward==="submitted"){const v=pts(e,c);c.pts=v;c.reward="credited";P(c.pid).points+=v}});log("Vikram","approved and credited points on "+e.project);render();toast("Points credited to partner ledgers")},
+  invite(el){const p=P(el.dataset.p);p.status="Invited";const ch=val("ch");p.touches.push({ev:"Invitation sent",when:today(),role:ch,kind:"Invitation"});log("Rohit Sharma",`invited ${p.name} via ${ch}`);render();toast(`Invitation sent. In the Partner screen, choose ${p.name}.`)},
+  savePartner(){const n=val("m-n");if(!n){toast("Add a name.");return}const t=val("m-t");const ev=val("m-ev")||null;const id="P"+(D().partners.length+1)+"x"+Date.now()%1000;
+    D().partners.push({id,name:n,type:t,cat:(PTYPES.find(x=>x[0]===t)||["","consultant"])[1],company:val("m-co")||"—",city:val("m-city")||"Mumbai",mobile:val("m-mob"),status:"Prospect",code:null,points:0,redeemed:0,baseKg:0,acq:ev,lastEv:ev,
+      touches:[{ev:ev?EV(ev).name:"Added by INDIGO",when:today(),role:ev?"Met at the event":"Entered manually",kind:"Acquisition source"}]});
+    if(ev)EV(ev).nw++;log("Neha","added prospect "+n);S.ui.modal=null;S.ui.psel=id;S.ui.pf="All";render();toast(`${n} saved as a prospect`)},
+  saveEvent(){const n=val("m-n");if(!n){toast("Add an event name.");return}const city=val("m-city");const id="EV"+(D().events.length+1);
+    D().events.push({id,name:n,type:val("m-t"),city,when:val("m-d")||today(),cost:+val("m-cost")||0,nw:0,re:0,enq:0,kg:{opp:0,first:0,shared:0},status:"Live",code:`EVT-${(city||"IND").slice(0,3).toUpperCase()}-${100+D().events.length}`,imported:false});
+    log("Neha","created event "+n);S.ui.modal=null;S.ui.evsel=id;render();toast("Event live. Contacts captured now are credited to it.")},
+  import(el){const ev=EV(el.dataset.ev);ev.imported=true;ev.nw+=28;ev.re+=3;D().extraProspects+=28;
+    const re=D().partners.filter(p=>p.status==="Inactive"&&(!ev.city||p.city===ev.city));re.forEach(p=>{p.status="Active";p.lastEv=ev.id;p.touches.push({ev:ev.name,when:ev.when,role:"Attended, reactivated",kind:"Reactivation"})});
+    const pr=P("P1");if(pr&&pr.lastEv!==ev.id&&(!ev.city||ev.city===pr.city)){pr.lastEv=ev.id;pr.touches.push({ev:ev.name,when:ev.when,role:"Attended after a quiet spell",kind:"Reactivation"})}
+    log("Neha",`imported 42 attendees for ${ev.name}: 28 prospects, 3 reactivated`);render();toast(`42 rows imported.${re.length?" "+re.map(p=>p.name).join(", ")+" reactivated.":""}`)},
+  scan(el){const ev=EV(el.dataset.ev);S.ui.scanning=true;render();
+    setTimeout(()=>{S.ui.scanning=false;const c=CARDS[D().scanIdx%CARDS.length];D().scanIdx++;
+      const id="P"+(D().partners.length+1)+"s"+D().scanIdx;
+      D().partners.push({id,name:c.name,type:c.type,cat:(PTYPES.find(x=>x[0]===c.type)||["","consultant"])[1],company:c.company,city:ev.city||"Mumbai",mobile:c.mobile,status:"Prospect",code:null,points:0,redeemed:0,baseKg:0,acq:ev.id,lastEv:ev.id,
+        touches:[{ev:ev.name,when:ev.when,role:"Card scanned at the INDIGO stand",kind:"Acquisition source"}]});
+      ev.nw++;log("Neha",`saved ${c.name} as a prospect from ${ev.name}`);render();toast(`${c.name} saved as a prospect. Invite from Partners.`)},1200)}
+};
+
+/* ================= RENDER & EVENTS ================= */
+function render(){
+  $("#roles").innerHTML=ROLES.map(([id,l])=>`<button type="button" data-role="${id}" aria-pressed="${S.ui.role===id}">${l}</button>`).join("");
+  const V={partner:vPartner,sales:vSales,dist:vDist,admin:vAdmin};
+  $("#main").innerHTML=V[S.ui.role]()+(S.ui.tmenu?`<div class="tmenu" role="menu"><div><b>INDIGO</b><span class="muted small">Copper tubes and fittings. Live tenant.</span></div><div class="off"><b>AHU systems</b><span class="small">Next manufacturer, Phase 3</span></div><div class="off"><b>Pumps</b><span class="small">Next manufacturer, Phase 3</span></div></div>`:"");
+  $("#modal").innerHTML=modal();
+  const wb=$("#waBody"); if(wb) wb.scrollTop=wb.scrollHeight;
+  save();
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  if(S.ui.tmenu&&!t.closest("#tenantBtn")){S.ui.tmenu=false;render()}
+  if(t.closest("#tenantBtn")){S.ui.tmenu=!S.ui.tmenu;render();return}
+  let x;
+  if(x=t.closest("[data-act]")){
+    if(x.classList.contains("modal-bg")&&t!==x)return;
+    if(!x.disabled&&A[x.dataset.act])A[x.dataset.act](x);return;
+  }
+  if(x=t.closest("[data-role]")){S.ui.role=x.dataset.role;render();scrollTo({top:0});return}
+  if(x=t.closest("[data-atab]")){S.ui.atab=x.dataset.atab;render();return}
+  if(x=t.closest("[data-ptab]")){S.ui.ptab=x.dataset.ptab;S.ui.pe=null;render();return}
+  if(x=t.closest("[data-pe]")){S.ui.pe=x.dataset.pe;render();return}
+  if(x=t.closest("[data-pchan]")){S.ui.pchan=x.dataset.pchan;S.ui.form=false;S.ui.sheet=null;render();return}
+  if(x=t.closest("[data-sid]")){S.ui.sid=x.dataset.sid;render();return}
+  if(x=t.closest("[data-src]")){S.ui.src=x.dataset.src;S.ui.pcat="All";render();return}
+  if(x=t.closest("[data-pcat]")){S.ui.pcat=x.dataset.pcat;render();return}
+  if(x=t.closest("[data-dsel]")){S.ui.dsel=x.dataset.dsel;render();return}
+  if(x=t.closest("[data-psel]")){S.ui.psel=x.dataset.psel;render();return}
+  if(x=t.closest("[data-pf]")){S.ui.pf=x.dataset.pf;render();return}
+  if(x=t.closest("[data-evsel]")){S.ui.evsel=x.dataset.evsel;render();return}
+  if(x=t.closest("[data-policy]")){S.ui.policy=x.dataset.policy;render();return}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&S.ui.modal){S.ui.modal=null;render()}});
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.dataset.pick){S.ui[t.dataset.pick]=t.value;if(t.dataset.pick==="pid"){Object.assign(S.ui,{form:false,sheet:null,pe:null,ptab:"home"})}if(t.dataset.pick==="did")S.ui.dsel=null;render();return}
+  if(t.dataset.cfg){const k=t.dataset.cfg,v=+t.value;if(isNaN(v))return;if(k==="w"||k==="dw")D().cfg[k][t.dataset.sub]=v;else D().cfg[k]=v;log("Neha",`changed rule ${t.dataset.sub||k} to ${v}`);render();return}
+  if(t.dataset.alloc){const [id,i]=t.dataset.alloc.split("|");const e=EN(id),c=e.contrib[+i];const v=Math.max(0,Math.round(+t.value||0));c.override=v;log("Neha",`set ${cname(c)}'s points on ${e.project} to ${fmt(v)} by hand (rule ${fmt(rulePts(e,c))})`);render()}
+});
+setInterval(()=>{const s=$("#secs");if(s&&S.ui.formStart)s.textContent=Math.round((Date.now()-S.ui.formStart)/1000)+"s"},1000);
+load();render();
+
+
+</script>
+</body>
+</html>
