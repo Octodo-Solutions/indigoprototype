@@ -203,6 +203,12 @@ td{padding:11px 10px;border-bottom:1px solid var(--g100);vertical-align:top}
 .chip.sm{padding:5px 11px;font-size:13px}
 .chip .n{opacity:.6;font-weight:500;margin-left:2px}
 .subrow{padding-left:12px;border-left:2px solid var(--g200)}
+.psegs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:10px}
+.psegs i{height:5px;border-radius:3px;background:var(--g200)}
+.psegs i.on{background:#000}
+.psegs i.cur{background:linear-gradient(90deg,#000 50%,var(--g200) 50%)}
+.pstep{font-size:12px;color:var(--g600);margin-top:6px}
+.pitem{padding:16px 4px}
 .plain{border:0;background:none;padding:0;width:100%;text-align:left;cursor:pointer;color:inherit;display:block}
 .back{border:0;background:none;font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px;color:var(--g600)}
 details summary{list-style:revert}
@@ -230,8 +236,8 @@ details summary{list-style:revert}
   <span class="logo">OctoDo</span>
   <button class="tenant" id="tenantBtn" type="button" aria-haspopup="true"><i></i>INDIGO, copper tubes</button>
   <nav class="seg" id="roles" aria-label="Switch interface"></nav>
+  <button class="linkbtn" type="button" data-act="reset" title="Clear everything created in this demo">Reset demo</button>
 </header>
-<div class="disclaimer"><span>Prototype by OctoDo Solutions for discussion. All names, companies, prices and quantities are fictional. OTP, messaging, ERP and AI extraction are simulated. Anything you create stays in this browser.</span><button class="linkbtn" type="button" data-act="reset">Reset demo data</button></div>
 <main id="main"></main>
 <div id="modal"></div>
 <script>
@@ -506,12 +512,14 @@ function pScreen(p){
     <nav class="pnav">${tabs.map(([id,l,ic])=>`<button type="button" data-ptab="${id}" ${S.ui.ptab===id&&!e?'aria-current="page"':""}>${ic}${l}</button>`).join("")}</nav>`;
 }
 function pHome(p){
-  const top=myEnq(p).find(e=>e.by===p.id&&stg(e)>=0&&stg(e)<7);
-  return `<div class="hello">Good evening, ${esc(p.name.split(" ")[0])}</div>
-   ${top?`<button class="plain" type="button" data-pe="${top.id}" aria-label="Open ${esc(top.project)}">${trip(top,false,true)}</button>`:`<div class="trip light"><div class="k">Know a project?</div><div class="st" style="font-size:22px">Submit an enquiry in under a minute</div><div class="nx">Or forward any message to INDIGO on WhatsApp.</div></div>`}
-   <button class="btn lg block" style="margin:14px 0 18px" data-act="startForm" type="button">${I.plus} New enquiry</button>
-   ${mcard(p)}${progress(p)}
+  return `<div style="height:12px"></div>${mcard(p)}
+   <button class="btn lg block" style="margin:14px 0 4px" data-act="startForm" type="button">${I.plus} New enquiry</button>
+   ${progress(p)}
    <div class="item" style="cursor:default;margin-top:10px"><div class="av" style="background:#000;color:#fff">IN</div><div class="main"><div class="t">INDIGO</div><div class="s">Your manufacturer memberships: 1. More brands join this portal later.</div></div></div>`;
+}
+function psegs(e){
+  const i=stg(e); if(i<0) return "";
+  return `<div class="psegs" role="img" aria-label="Step ${i+1} of 8: ${STAGE_TEXT[i]}">${STAGES.map((_,k)=>`<i class="${k<i||i===7?"on":k===i?"cur":""}"></i>`).join("")}</div><div class="pstep">Step ${i+1} of 8: ${STAGE_TEXT[i]}</div>`;
 }
 function mcard(p){
   const t=slabP(p);
@@ -535,7 +543,7 @@ function pEnq(p){
   return `<h3 style="font-size:20px;margin:6px 0 14px">Enquiries and contributions</h3>
    ${L.length?`<div class="list">${L.map(e=>{const mine=e.by===p.id;const c=e.contrib.find(x=>x.pid===p.id);
      const st=mine?stName(e):c.status;const col=mine?(stg(e)<0?"red":stg(e)>=6?"green":"blue"):stCol(c.status);
-     return `<button class="item" type="button" data-pe="${e.id}"><div class="main"><div class="t">${esc(e.project)}</div><div class="s">${mine?(e.channel==="WhatsApp"?"Sent on WhatsApp":"Your referral"):"Your contribution: "+CTYPE[c.type].toLowerCase()}</div></div><div class="r"><span class="status ${col}">${st}</span></div></button>`}).join("")}</div>`
+     return `<button class="item pitem" type="button" data-pe="${e.id}"><div class="main"><div class="between" style="align-items:flex-start"><div style="min-width:0"><div class="t">${esc(e.project)}</div><div class="s">${mine?(e.channel==="WhatsApp"?"Sent on WhatsApp":"Your referral"):"Your contribution: "+CTYPE[c.type].toLowerCase()}</div></div>${mine&&stg(e)>=0?"":`<span class="status ${col}" style="flex:none">${st}</span>`}</div>${mine?psegs(e):""}</div></button>`}).join("")}</div>`
    :`<div class="empty"><b>No enquiries yet</b><p>Projects you submit or help with appear here.</p></div>`}`;
 }
 function pEnqDetail(p,e){
