@@ -209,6 +209,32 @@ td{padding:11px 10px;border-bottom:1px solid var(--g100);vertical-align:top}
 .psegs i.cur{background:linear-gradient(90deg,#000 50%,var(--g200) 50%)}
 .pstep{font-size:12px;color:var(--g600);margin-top:6px}
 .pitem{padding:16px 4px}
+.note .t{white-space:normal;font-size:14px;line-height:1.35}
+.nic{width:34px;height:34px;border-radius:50%;background:var(--g100);display:grid;place-items:center;flex:none}
+.nic svg{width:16px;height:16px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}
+.pdot{width:9px;height:9px;border-radius:50%;background:var(--g400);flex:none}
+.pdot.red{background:var(--red)}.pdot.amber{background:var(--amber)}.pdot.blue{background:var(--blue)}
+.scrolly{max-height:340px;overflow:auto}
+.pnav button{position:relative}
+.bdg{position:absolute;top:2px;left:calc(50% + 4px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.apphead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 18px 10px;border-bottom:1px solid var(--g100)}
+.apphead b{font-size:17px;letter-spacing:-.02em}
+.apphead .av{display:grid;place-items:center;border-radius:50%;background:var(--g100);color:#000;font-weight:700;flex:none}
+.hscroll{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 10px;padding:0 18px 4px;scrollbar-width:none}
+.hscroll .chip{flex:none}
+.mob .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin-top:12px!important}
+.mob h2{font-size:22px!important;margin:4px 0 12px!important}
+.mob .panel{padding:16px!important;border-radius:18px}
+.mob .panel h3{font-size:16px}
+.mob .trip{padding:16px}
+.mob .trip .stagelbl{display:none}
+.mob table{font-size:12.5px}
+.mob th,.mob td{padding:8px 5px}
+.mob .kv{grid-template-columns:minmax(84px,36%) minmax(0,1fr)!important;font-size:13.5px}
+.mob .row{flex-wrap:wrap!important}
+.mob .row select.inline-num{flex:1 1 100%!important;width:100%!important}
+.mob .shot{max-width:100%;height:auto!important}
 .plain{border:0;background:none;padding:0;width:100%;text-align:left;cursor:pointer;color:inherit;display:block}
 .back{border:0;background:none;font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px;color:var(--g600)}
 details summary{list-style:revert}
@@ -249,13 +275,14 @@ const I={
   card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>',
   chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 004 0"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
 };
 
 /* ---------------- constants ---------------- */
-const KEY="octodo-partner-network-v5";
+const KEY="octodo-partner-network-v6";
 const RATE=900;
 const STAGES=["Referred","Validated","Registered","Quoted","Distributor set","Ordered","Supplied","Recognised"];
 const STAGE_TEXT=["Enquiry received","Enquiry validated","Enquiry registered","Quotation submitted","Distributor confirmed","Order confirmed","Material supplied","Contribution recognised"];
@@ -296,8 +323,17 @@ function EQ(o){return Object.assign({system:"VRF / VRV",procure:"3 to 6 months",
   sh:{},rfq:[],quotes:[],dist:null,distReason:"",distHistory:[],change:null,order:null,dispatches:[],contrib:[],lost:null,rejected:null},o)}
 function seed(){
   const reg=(d,u)=>({date:d,until:u});
-  return {v:5, seq:417, extraProspects:0, scanIdx:0,
+  const fd=n=>new Date(Date.now()+n*864e5).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  return {v:6, seq:417, extraProspects:0, scanIdx:0,
   audit:[{t:"09:10",who:"System",what:"Demo data loaded"}],
+  notes:[
+    {id:"N1",when:"Today, 08:40",kind:"quote",text:"Western Refcool Supplies sent a quotation on Skyline Tech Park: ₹922/kg",eid:"ENQ-2026-0409",for:"Rohit Sharma",read:false},
+    {id:"N2",when:"Today, 08:15",kind:"claim",text:"Priya Shah recorded a contribution on Skyline Tech Park. Admin is reviewing it.",eid:"ENQ-2026-0409",for:"Rohit Sharma",read:false},
+    {id:"N3",when:"Yesterday",kind:"lead",text:"New lead assigned to you: Orchid Heart Hospital, from ACREX India 2026",eid:"ENQ-2026-0405",for:"Rohit Sharma",read:false},
+    {id:"N4",when:"Yesterday",kind:"quote",text:"Prime HVAC Distributors revised its quotation on Harbour Heart Hospital: ₹912/kg",eid:"ENQ-2026-0413",for:"Rohit Sharma",read:true},
+    {id:"N5",when:"14 Dec",kind:"order",text:"Shree Copper Traders recorded PO LKM/PO/0907 on Lakeside Mall, 1.8 MT",eid:"ENQ-2026-0411",for:"Rohit Sharma",read:true},
+    {id:"N6",when:"12 Dec",kind:"delivery",text:"Om Sai Refrigeration Stores confirmed full delivery on Green Valley School. Partner points are with admin.",eid:"ENQ-2026-0414",for:"Rohit Sharma",read:true}
+  ],
   cfg:{base:4,w:{intro:100,tech:40,assist:40},redeem:1,protect:90,margin:60,board:"Private",dw:{vol:30,win:20,resp:15,ontime:20,proof:15}},
   events:[
     {id:"EV1",name:"ACREX India 2026",type:"Exhibition",city:"",when:"Feb 2026",cost:800000,nw:640,re:22,enq:31,kg:{opp:18000,first:21000,shared:19500},status:"Closed"},
@@ -342,7 +378,7 @@ function seed(){
       order:{po:"LVR/PO/0311",kg:2100},dispatches:[{kg:2100,inv:"SCT/INV/3920",ok:true,proof:true}],
       contrib:[C("P1","intro","Original referral record, 14 Feb 2026","Approved",{reward:"credited",pts:10500}),{pid:"sales",name:"Rohit Sharma",type:"sales",evidence:"Follow-up and distributor confirmation",status:"Approved"}]}),
     EQ({id:"ENQ-2026-0398",project:"Seaview Residency",location:"Thane West, Mumbai",client:"Seaview Hospitality Group",estKg:3200,source:"Direct sales",channel:"Sales",created:"Nov 2026",
-      registered:reg("4 Nov 2026","2 Feb 2027"),sh:{contractor:"Arctic Air Engineers",buyer:"Procurement, Seaview Hospitality",developer:"Seaview Hospitality Group"},
+      registered:reg(fd(-78),fd(12)),sh:{contractor:"Arctic Air Engineers",buyer:"Procurement, Seaview Hospitality",developer:"Seaview Hospitality Group"},
       rfq:["D2","D5"],quotes:[{d:"D2",revs:[{kg:3200,rate:918,valid:7}]},{d:"D5",revs:[{kg:3200,rate:925,valid:7}]}]}),
     EQ({id:"ENQ-2026-0401",project:"Andheri Business Park",location:"Andheri East, Mumbai",client:"Pinnacle Realty",estKg:2800,source:"Partner referral",channel:"Portal",by:"P1",created:"May 2026",
       registered:reg("14 May 2026","12 Aug 2026"),lost:"Project on hold by the developer",contrib:[C("P1","intro","Original referral record, 12 May 2026","Approved")]}),
@@ -389,9 +425,9 @@ function seed(){
 
 /* ---------------- state ---------------- */
 const S={db:null,ui:{role:"partner",pid:"P1",ptab:"home",pe:null,pchan:"portal",form:false,formStart:0,sheet:null,dupId:null,pending:null,
-  sid:"ENQ-2026-0405",src:"All",pcat:"All",mine:false,did:"D1",dsel:null,atab:"overview",psel:"P1",pf:"All",evsel:"EV3",policy:"opp",modal:null,tmenu:false,waBusy:false,scanning:false}};
+  sid:"ENQ-2026-0405",src:"All",pcat:"All",sview:"desk",sm:"today",smd:null,dview:"desk",dm:"req",dmd:null,mine:false,did:"D1",dsel:null,atab:"overview",psel:"P1",pf:"All",evsel:"EV3",policy:"opp",modal:null,tmenu:false,waBusy:false,scanning:false}};
 function load(){
-  try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&d.v===5){S.db=d;return}}}catch(e){}
+  try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&d.v===6){S.db=d;return}}}catch(e){}
   S.db=seed(); S.db.rank0={}; ranking().forEach(x=>S.db.rank0[x.d.id]=x.rank);
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.db))}catch(e){}}
@@ -640,6 +676,7 @@ function waMsg(m,i){
 
 /* ================= SALES ================= */
 function vSales(){
+  if(S.ui.sview==="phone") return vSalesPhone();
   const all=D().enq.filter(e=>e.validated&&!e.rejected).sort((a,b)=>b.id.localeCompare(a.id));
   const base=S.ui.mine?all.filter(e=>e.rep==="Rohit Sharma"):all;
   const catOf=e=>e.by&&P(e.by)?P(e.by).cat:null;
@@ -648,13 +685,18 @@ function vSales(){
   const CATS=[["All","All partners"],["consultant","Consultants"],["contractor","Contractors"],["dealer","Dealers"],["technician","Technicians"]];
   const sel=EN(S.ui.sid)&&shown.find(e=>e.id===S.ui.sid)||shown[0];
   const open=all.filter(e=>stg(e)>=1&&stg(e)<6);
-  const todo=all.filter(e=>e.rep==="Rohit Sharma"&&(stg(e)===1||stg(e)===3&&!e.dist||(e.change&&e.change.status==="Awaiting approval")||stg(e)===2&&!e.rfq.length));
+  const todo=all.filter(e=>e.rep===ME&&pending(e).length);
   return `<div class="head"><div><div class="h1">Sales pipeline</div><div class="sub">Rohit Sharma, Mumbai West. Partner, event, website and direct leads in one list.</div></div>
-     <button class="btn" data-act="modal" data-m="salesEnq" type="button">${I.plus} New enquiry</button></div>
+     <div class="row">${viewToggle("sview")}<button class="btn" data-act="modal" data-m="salesEnq" type="button">${I.plus} New enquiry</button></div></div>
    <div class="grid c3" style="margin-bottom:20px">
     <div class="panel kpi" style="padding:16px"><div class="l">Open enquiries</div><div class="big tnum" style="font-size:26px">${open.length}</div><div class="d">${mt(open.reduce((a,e)=>a+e.estKg,0))} estimated</div></div>
-    <div class="panel kpi" style="padding:16px"><div class="l">Waiting for your action</div><div class="big tnum" style="font-size:26px">${todo.length}</div><div class="d">Register, request quotes or confirm a distributor</div></div>
+    <div class="panel kpi" style="padding:16px"><div class="l">Pending actions</div><div class="big tnum" style="font-size:26px">${myPending().length}</div><div class="d">on ${todo.length} of your enquiries</div></div>
     <div class="panel kpi" style="padding:16px"><div class="l">Supplied</div><div class="big tnum" style="font-size:26px">${mt(all.reduce((a,e)=>a+sup(e),0))}</div><div class="d">on enquiries in this list</div></div></div>
+   ${(()=>{const pd=myPending(),u=unread(),N=myNotes();return `<div class="grid c2" style="margin-bottom:24px">
+    <div class="panel"><div class="between" style="margin-bottom:6px"><h3 style="margin:0">Pending actions <span class="cnt">${pd.length}</span></h3><span class="small muted">Most urgent first</span></div>
+     <div class="list scrolly">${pd.map(x=>pendRow(x,false)).join("")||`<div class="empty"><b>All caught up</b></div>`}</div></div>
+    <div class="panel"><div class="between" style="margin-bottom:6px"><h3 style="margin:0">Notifications ${u?`<span class="cnt" style="background:var(--red)">${u} new</span>`:""}</h3>${u?`<button class="linkbtn" type="button" data-act="readAll">Mark all as read</button>`:""}</div>
+     <div class="list scrolly">${N.map(noteRow).join("")||`<div class="empty"><b>No notifications</b></div>`}</div></div></div>`})()}
    <div class="row" style="margin-bottom:18px">${["All",...SOURCES].map(s=>`<button class="chip" type="button" data-src="${s}" aria-pressed="${S.ui.src===s}">${s}</button>`).join("")}
      <span style="flex:1"></span><button class="chip" type="button" data-act="toggleMine" aria-pressed="${S.ui.mine}">My enquiries only</button></div>
    ${S.ui.src==="Partner referral"?`<div class="row subrow" style="margin:-6px 0 18px"><span class="small muted">Partner type</span>${CATS.map(([k,l])=>{const n=k==="All"?pr.length:pr.filter(e=>catOf(e)===k).length;return `<button class="chip sm" type="button" data-pcat="${k}" aria-pressed="${S.ui.pcat===k}">${l} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
@@ -704,6 +746,7 @@ function salesDetail(e){
   return `<div class="small muted">${esc(e.client||"Client not linked")} &rsaquo; ${esc(e.project)} &rsaquo; ${e.id}</div>
    <h2 style="font-size:28px;margin:6px 0 16px;letter-spacing:-.03em">${esc(e.project)}</h2>
    ${trip(e,false,false)}
+   ${pending(e).length&&e.rep===ME?`<div class="panel pendbox" style="margin-top:16px;padding:14px 18px"><div class="small" style="font-weight:650;margin-bottom:4px">Pending on this enquiry</div>${pending(e).map(x=>`<div class="row small" style="gap:10px;flex-wrap:nowrap;padding:4px 0"><span class="pdot ${x.tone}"></span>${esc(x.t)}</div>`).join("")}</div>`:""}
    <div class="grid c2" style="margin-top:16px">
     <div class="panel"><h3>Enquiry</h3>
      <dl class="kv"><dt>Source</dt><dd>${esc(e.source)}${by?`, ${esc(by)}`:""}</dd><dt>Received</dt><dd>${esc(e.created)}${e.channel?`, ${esc(e.channel)}`:""}</dd><dt>Location</dt><dd>${esc(e.location)}</dd><dt>System</dt><dd>${esc(e.system)}</dd><dt>Estimated</dt><dd>${mt(e.estKg)}</dd><dt>Owner</dt><dd>${esc(e.rep)}</dd>
@@ -726,14 +769,15 @@ function salesDetail(e){
 
 /* ================= DISTRIBUTOR ================= */
 function vDist(){
+  if(S.ui.dview==="phone") return vDistPhone();
   const d=DI(S.ui.did), R=ranking(), me=R.find(x=>x.d.id===d.id);
   const L=D().enq.filter(e=>!e.rejected&&(e.rfq.includes(d.id)||e.dist===d.id||e.byDist===d.id)).sort((a,b)=>b.id.localeCompare(a.id));
   const sel=L.find(e=>e.id===S.ui.dsel)||L[0];
   const w=D().cfg.dw;
   const weak=Object.keys(me.parts).sort((a,b)=>(w[b]||0)*(1-me.parts[b])-(w[a]||0)*(1-me.parts[a]))[0];
-  const stOf=e=>{if(!e.validated)return ["Referred, with INDIGO","amber"];if(e.dist===d.id)return e.order?[done(e)?"Supplied":"Ordered","green"]:["Awarded","green"];if(e.dist)return ["Not selected","red"];const q=e.quotes.find(x=>x.d===d.id);return q&&q.revs.length?["Quoted","blue"]:["New request","amber"]};
+  const stOf=e=>distStatus(d,e);
   return `<div class="head"><div><div class="h1">Distributor</div><div class="sub">${esc(d.name)}, ${esc(d.city)}. Authorised INDIGO distributor, West region.</div></div>
-    <div class="row"><select class="inline-num" style="width:auto;height:44px;text-align:left" data-pick="did" aria-label="Viewing as distributor">${D().dists.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+    <div class="row">${viewToggle("dview")}<select class="inline-num" style="width:auto;height:44px;text-align:left" data-pick="did" aria-label="Viewing as distributor">${D().dists.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
     <button class="btn" data-act="modal" data-m="distRefer" type="button">${I.plus} Refer a project</button></div></div>
    <div class="panel" style="margin-bottom:24px"><div class="grid rankgrid" style="grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px">
     <div><div class="small muted">Your ranking this quarter</div><div class="row" style="align-items:baseline;gap:12px;margin:6px 0"><span class="rankbig">#${me.rank}</span>${moveTag(me)}</div>
@@ -767,6 +811,96 @@ function distDetail(d,e){
       ${disp(e)<e.order.kg?`<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="dk" type="number" class="inline-num" style="width:120px" value="${Math.min(2000,e.order.kg-disp(e))}" aria-label="Dispatch quantity in kg"><span class="small muted">kg</span><button class="btn" data-act="dispatch" data-e="${e.id}" type="button">Dispatch</button></div>`:""}
       <p class="note">Delivery with a signed challan counts toward your ranking and releases partner points.</p>`}
     </div></div>`;
+}
+
+/* ================= PHONE VIEWS: SALES & DISTRIBUTOR ================= */
+function viewToggle(k){return `<div class="row" role="group" aria-label="Screen" style="gap:6px">${[["desk","Desktop"],["phone","Phone"]].map(([v,l])=>`<button class="chip" type="button" data-view="${k}|${v}" aria-pressed="${(S.ui[k]||"desk")===v}">${l}</button>`).join("")}</div>`}
+function distStatus(d,e){if(!e.validated)return ["Referred, with INDIGO","amber"];if(e.dist===d.id)return e.order?[done(e)?"Supplied":"Ordered","green"]:["Awarded","green"];if(e.dist)return ["Not selected","red"];const q=e.quotes.find(x=>x.d===d.id);return q&&q.revs.length?["Quoted","blue"]:["New request","amber"]}
+const ME="Rohit Sharma";
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function pdate(s){const m=/(\d{1,2}) ([A-Za-z]{3})[A-Za-z]* (\d{4})/.exec(s||"");return m&&MON[m[2]]!=null?new Date(+m[3],MON[m[2]],+m[1]):null}
+function daysLeft(e){const d=e.registered&&pdate(e.registered.until);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+function pending(e){
+  const out=[]; if(e.rejected||e.lost||!e.validated) return out; const i=stg(e);
+  const dl=daysLeft(e); if(dl!=null&&!e.order&&dl<=21) out.push({t:dl<0?`Protection ended ${-dl} days ago`:`Protection ends in ${dl} day${dl===1?"":"s"}: get the order or extend`,tone:"red"});
+  if(e.change&&e.change.status==="Awaiting approval") out.push({t:"Distributor change waiting for Kavita Iyer's approval",tone:"blue"});
+  if(i===1) out.push({t:"Register the enquiry to start protection",tone:"amber"});
+  if(e.registered&&!e.order&&!e.sh.contractor) out.push({t:"Map the HVAC contractor",tone:"amber"});
+  if(i===2&&!e.rfq.length) out.push({t:"Request quotations from distributors",tone:"amber"});
+  if(!e.dist&&e.rfq.length){const got=e.quotes.filter(q=>q.revs.length);
+    if(got.length) out.push({t:`Confirm the distributor: ${got.length} quotation${got.length>1?"s":""} in`,tone:"amber"});
+    e.quotes.filter(q=>!q.revs.length).forEach(q=>out.push({t:`Chase ${DI(q.d).name} for a quotation`,tone:"gray"}))}
+  return out;
+}
+function salesTodo(e){const p=pending(e);return p.length?p[0].t:""}
+function myPending(){const L=[];D().enq.filter(e=>e.rep===ME).forEach(e=>pending(e).forEach(p=>L.push(Object.assign({e},p))));const r={red:0,amber:1,blue:2,gray:3};return L.sort((a,b)=>r[a.tone]-r[b.tone])}
+const myNotes=()=>(D().notes||[]).filter(n=>n.for===ME);
+const unread=()=>myNotes().filter(n=>!n.read).length;
+function notify(e,kind,text){if(!e||!e.rep)return;if(!D().notes)D().notes=[];D().notes.unshift({id:"N"+Date.now()+Math.random().toString(36).slice(2,6),when:"Today, "+now(),kind,text,eid:e.id,for:e.rep,read:false});if(D().notes.length>60)D().notes.length=60}
+const NK={lead:I.plus,quote:I.list,claim:I.card,order:I.up,delivery:I.home,change:I.chev,points:I.chart};
+function noteRow(n){return `<button class="item note" type="button" data-note="${n.id}"><span class="nic">${NK[n.kind]||I.bell}</span><div class="main"><div class="t" style="font-weight:${n.read?450:650};color:${n.read?"var(--g600)":"#000"}">${esc(n.text)}</div><div class="s">${esc(n.when)}</div></div>${n.read?"":`<i class="dot" aria-label="Unread"></i>`}</button>`}
+function pendRow(p,phone){return `<button class="item" type="button" ${phone?"data-smd":"data-sid"}="${p.e.id}"><span class="pdot ${p.tone}"></span><div class="main"><div class="t">${esc(p.e.project)}</div><div class="s">${esc(p.t)}</div></div></button>`}
+function phoneShell(side,head,body,nav){
+  return `<div class="stage">${side}<div class="phone"><div class="scr"><div class="sbar"><span>9:41</span><span>5G</span></div>${head}<div class="pbody">${body}</div>${nav}</div></div></div>`;
+}
+function vSalesPhone(){
+  const all=D().enq.filter(e=>e.validated&&!e.rejected).sort((a,b)=>b.id.localeCompare(a.id));
+  const base=S.ui.mine?all.filter(e=>e.rep==="Rohit Sharma"):all;
+  const catOf=e=>e.by&&P(e.by)?P(e.by).cat:null;
+  const shown=base.filter(e=>(S.ui.src==="All"||e.source===S.ui.src)&&(S.ui.src!=="Partner referral"||S.ui.pcat==="All"||catOf(e)===S.ui.pcat));
+  const pr=base.filter(e=>e.source==="Partner referral");
+  const CATS=[["All","All"],["consultant","Consultants"],["contractor","Contractors"],["dealer","Dealers"],["technician","Technicians"]];
+  const open=all.filter(e=>stg(e)>=1&&stg(e)<6);
+  const pd=myPending(), u=unread();
+  const side=`<div class="side"><div class="between" style="flex-wrap:wrap;gap:12px;margin-bottom:10px"><div class="h1">Sales</div>${viewToggle("sview")}</div>
+    <p>The same pipeline on the salesperson's phone, for site visits and follow-ups. Every action from the desktop screen works here too.</p>
+    <h4>Rohit Sharma</h4><p>Sales, Mumbai West. Logged in as an INDIGO salesperson.</p>
+    <h4>Things to try</h4><ul><li>Today lists pending actions, most urgent first, and the latest updates.</li><li>Alerts shows every notification: new leads, quotations, orders, deliveries and approvals. A red badge counts the unread ones.</li><li>Leads has the full list with source and partner-type filters.</li><li>“New” adds a lead from a site visit.</li></ul></div>`;
+  const head=`<div class="apphead"><b>INDIGO Sales</b><span class="av" style="width:34px;height:34px;font-size:12px">RS</span></div>`;
+  const item=e=>`<button class="item pitem" type="button" data-smd="${e.id}"><div class="main"><div class="between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div class="t">${esc(e.project)}</div><div class="s">${e.by&&P(e.by)?esc(P(e.by).type)+" referral":esc(e.source)}, ${esc(e.location)}</div></div><b class="tnum small" style="flex:none">${mt(e.estKg)}</b></div>${stg(e)>=0?psegs(e):`<div class="pstep" style="color:var(--red)">${stName(e)}: ${esc(e.lost||e.rejected)}</div>`}</div></button>`;
+  const e=S.ui.smd&&EN(S.ui.smd);
+  let body;
+  if(e) body=`<button class="back" type="button" data-act="smBack">‹ Back</button><div class="mob">${salesDetail(e)}</div>`;
+  else if(S.ui.sm==="leads") body=`<h3 style="font-size:22px;margin:6px 0 12px">Leads</h3>
+    <div class="hscroll"><button class="chip sm" type="button" data-act="toggleMine" aria-pressed="${S.ui.mine}">Mine</button>${["All",...SOURCES].map(x=>`<button class="chip sm" type="button" data-src="${x}" aria-pressed="${S.ui.src===x}">${x}</button>`).join("")}</div>
+    ${S.ui.src==="Partner referral"?`<div class="hscroll">${CATS.map(([k,l])=>{const n=k==="All"?pr.length:pr.filter(x=>catOf(x)===k).length;return `<button class="chip sm" type="button" data-pcat="${k}" aria-pressed="${S.ui.pcat===k}">${l} <span class="n">${n}</span></button>`}).join("")}</div>`:""}
+    <div class="list">${shown.map(item).join("")||`<div class="empty"><b>No leads here</b></div>`}</div>`;
+  else if(S.ui.sm==="notif") body=`<div class="between" style="margin:6px 0 8px"><h3 style="font-size:22px">Alerts</h3>${u?`<button class="linkbtn" type="button" data-act="readAll">Mark all as read</button>`:""}</div>
+    <div class="list">${myNotes().map(noteRow).join("")||`<div class="empty"><b>No notifications</b></div>`}</div>`;
+  else if(S.ui.sm==="pending") body=`<button class="back" type="button" data-sm="today">‹ Today</button><h3 style="font-size:22px;margin:0 0 8px">Pending actions</h3>
+    <div class="list">${pd.map(x=>pendRow(x,true)).join("")}</div>`;
+  else body=`<div class="hello" style="font-size:24px">Good morning, Rohit</div>
+    <div class="mini" style="grid-template-columns:repeat(3,1fr)"><div><b class="tnum">${open.length}</b><span>Open</span></div><div><b class="tnum">${pd.length}</b><span>Pending</span></div><div><b class="tnum">${fmt(all.reduce((a,x)=>a+sup(x),0)/1000,1)}</b><span>MT supplied</span></div></div>
+    <div class="between" style="margin:20px 0 2px"><h4>Pending actions</h4>${pd.length>5?`<button class="linkbtn" type="button" data-sm="pending">See all ${pd.length}</button>`:""}</div>
+    <div class="list">${pd.slice(0,5).map(x=>pendRow(x,true)).join("")||`<div class="empty"><b>All caught up</b></div>`}</div>
+    <div class="between" style="margin:20px 0 2px"><h4>Latest updates</h4><button class="linkbtn" type="button" data-sm="notif">See all</button></div>
+    <div class="list">${myNotes().slice(0,3).map(noteRow).join("")||`<div class="empty"><b>No updates</b></div>`}</div>
+    <button class="btn lg block" style="margin-top:16px" data-act="modal" data-m="salesEnq" type="button">${I.plus} New enquiry</button>`;
+  const nav=`<nav class="pnav"><button type="button" data-sm="today" ${!e&&(S.ui.sm==="today"||S.ui.sm==="pending")?'aria-current="page"':""}>${I.home}Today</button><button type="button" data-sm="leads" ${!e&&S.ui.sm==="leads"?'aria-current="page"':""}>${I.list}Leads</button><button type="button" data-sm="notif" ${!e&&S.ui.sm==="notif"?'aria-current="page"':""} aria-label="Alerts, ${u} unread">${I.bell}Alerts${u?`<span class="bdg">${u}</span>`:""}</button><button type="button" data-act="modal" data-m="salesEnq">${I.plus}New</button></nav>`;
+  return phoneShell(side,head,body,nav);
+}
+function vDistPhone(){
+  const d=DI(S.ui.did), Rk=ranking(), me=Rk.find(x=>x.d.id===d.id), w=D().cfg.dw;
+  const L=D().enq.filter(e=>!e.rejected&&(e.rfq.includes(d.id)||e.dist===d.id||e.byDist===d.id)).sort((a,b)=>b.id.localeCompare(a.id));
+  const weak=Object.keys(me.parts).sort((a,b)=>(w[b]||0)*(1-me.parts[b])-(w[a]||0)*(1-me.parts[a]))[0];
+  const side=`<div class="side"><div class="between" style="flex-wrap:wrap;gap:12px;margin-bottom:10px"><div class="h1">Distributor</div>${viewToggle("dview")}</div>
+    <p>Distributors quote, record orders and confirm deliveries from the phone, including the signed challan photo.</p>
+    <div class="field"><label for="dv">Viewing as</label><select id="dv" data-pick="did">${D().dists.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+    <h4>Things to try</h4><ul><li>Open a “New request” and send a quotation.</li><li>On an awarded project, record the PO, dispatch and confirm delivery.</li><li>Ranking shows your private rank and where to improve.</li></ul></div>`;
+  const head=`<div class="apphead"><div style="min-width:0"><b>INDIGO Distributor</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.name)}</div></div><span class="av" style="width:34px;height:34px;font-size:12px;flex:none">${ini(d.name)}</span></div>`;
+  const e=S.ui.dmd&&EN(S.ui.dmd);
+  let body;
+  if(e) body=`<button class="back" type="button" data-act="dmBack">‹ Back</button><div class="mob">${distDetail(d,e)}</div>`;
+  else if(S.ui.dm==="rank") body=`<h3 style="font-size:22px;margin:6px 0 12px">Your ranking</h3>
+    <div class="trip"><div class="k">This quarter, West region</div><div class="row" style="align-items:baseline;gap:10px"><span class="rankbig" style="font-size:56px">#${me.rank}</span><span style="color:#bdbdbd">of ${Rk.length} distributors</span></div><div class="nx">Score <b>${me.score} / 100</b></div></div>
+    <div class="panel" style="padding:16px;margin-top:12px">${Object.keys(DW_LABEL).map(k=>`<div style="margin-bottom:12px"><div class="between small"><span>${DW_LABEL[k]}</span><b class="tnum">${dval(me,k)}</b></div><div class="meter" style="margin-top:6px"><i style="width:${Math.round(me.parts[k]*100)}%"></i></div></div>`).join("")}
+    <p class="small" style="margin-top:4px"><b>Biggest gain:</b> ${DW_TIP[weak]}</p></div>
+    <p class="note">Only you see your rank. INDIGO uses it to decide who is invited to quote first and for quarterly recognition.</p>`;
+  else body=`<button class="plain" type="button" data-dm="rank"><div class="trip" style="padding:16px 18px;margin-top:6px"><div class="between"><div><div class="k">Your rank</div><div class="st" style="font-size:24px;margin:2px 0 0">#${me.rank} of ${Rk.length}</div></div><div style="text-align:right"><div class="k">Score</div><div class="st" style="font-size:24px;margin:2px 0 0">${me.score}</div></div></div></div></button>
+    <h4 style="margin:18px 0 4px">Requests and orders</h4>
+    <div class="list">${L.map(x=>{const st=distStatus(d,x);return `<button class="item" type="button" data-dmd="${x.id}"><div class="main"><div class="t">${esc(x.project)}</div><div class="s">${mt(x.estKg)}, ${esc(x.location)}</div></div><span class="status ${st[1]}" style="flex:none">${st[0]}</span></button>`}).join("")||`<div class="empty"><b>No requests yet</b></div>`}</div>`;
+  const nav=`<nav class="pnav" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-dm="req" ${!e&&S.ui.dm==="req"?'aria-current="page"':""}>${I.list}Requests</button><button type="button" data-dm="rank" ${!e&&S.ui.dm==="rank"?'aria-current="page"':""}>${I.chart}Ranking</button><button type="button" data-act="modal" data-m="distRefer">${I.plus}Refer</button></nav>`;
+  return phoneShell(side,head,body,nav);
 }
 
 /* ================= ADMIN & MANAGEMENT ================= */
@@ -1034,7 +1168,7 @@ const A={
     const p=P(S.ui.pid), e=EN(S.ui.dupId);
     e.contrib.push(C(p.id,$("#ct").value,"Claim: "+val("ce"),"Pending"));
     p.touches.push({ev:"Contribution: "+e.project,when:today(),role:"Recorded help on a project INDIGO already had",kind:"Opportunity"});
-    log(p.name,"recorded a contribution claim on "+e.id);
+    notify(e,"claim",`${p.name} recorded a contribution on ${e.project}. Admin is reviewing it.`);log(p.name,"recorded a contribution claim on "+e.id);
     S.ui.sheet=null;S.ui.form=false;S.ui.ptab="enq";S.ui.pe=e.id;render();toast("Contribution recorded. INDIGO will review it.");
   },
   addEvidence(el){const p=P(S.ui.pid),e=EN(el.dataset.e),c=e.contrib.find(x=>x.pid===p.id);c.status="Pending";c.evAdded=true;c.evidence+=" + photo of signed meeting minutes";log(p.name,"added evidence on "+e.project);render();toast("Evidence added. INDIGO will review it.")},
@@ -1070,7 +1204,7 @@ const A={
     p.touches.push({ev:"Contribution: "+e.project,when:today(),role:"Assisted conversion, from WhatsApp",kind:"Opportunity"});
     w.msgs.push({me:true,t:"Yes, I introduced the contractor"});
     w.msgs.push({t:"Noted. INDIGO already had this project, so this is recorded as an assisted conversion, pending review. Points follow only after verified supply."});
-    log(p.name,"claimed assisted conversion on "+e.project);render();
+    notify(e,"claim",`${p.name} says they helped convert ${e.project}. Admin is reviewing it.`);log(p.name,"claimed assisted conversion on "+e.project);render();
   },
   waNo(el){const p=P(S.ui.pid),w=waState(p);w.msgs[+el.dataset.i].open=false;w.msgs.push({me:true,t:"No, just sharing"});w.msgs.push({t:"Thanks. Shared with the INDIGO salesperson for this project."});render()},
   waStatus(){
@@ -1091,43 +1225,46 @@ const A={
   hideChange(){S.ui.chg=null;render()},
   addRfq(el){const e=EN(el.dataset.e),d=val("add-d");if(!d)return;e.rfq.push(d);e.quotes.push({d,revs:[]});log("Rohit Sharma",`asked ${DI(d).name} to quote on ${e.project}`);render();toast(`Request sent to ${DI(d).name}. It appears on their Distributor screen.`)},
   reqChange(el){const e=EN(el.dataset.e);e.change={to:$("#ch-to").value,why:$("#ch-why").value,note:val("ch-note"),by:"Rohit Sharma",status:"Awaiting approval"};S.ui.chg=null;log("Rohit Sharma",`requested a change to ${DI(e.change.to).name} on ${e.project}`);render();toast("Sent to the regional manager for approval")},
-  rejectChange(el){const e=EN(el.dataset.e),ch=e.change;ch.status="Rejected";e.distHistory.push({when:today(),who:"Kavita Iyer, regional manager",what:"Change to "+DI(ch.to).name+" not approved",why:ch.why,dim:true});log("Kavita Iyer","rejected distributor change on "+e.project);render()},
+  rejectChange(el){const e=EN(el.dataset.e),ch=e.change;ch.status="Rejected";e.distHistory.push({when:today(),who:"Kavita Iyer, regional manager",what:"Change to "+DI(ch.to).name+" not approved",why:ch.why,dim:true});notify(e,"change",`Kavita Iyer did not approve the distributor change on ${e.project}`);log("Kavita Iyer","rejected distributor change on "+e.project);render()},
   approveChange(el){const e=EN(el.dataset.e),ch=e.change;ch.status="Approved";e.distHistory.push({when:today(),who:"Kavita Iyer, regional manager",what:"Reassigned to "+DI(ch.to).name,why:ch.why});
-    if(!e.rfq.includes(ch.to)){e.rfq.push(ch.to);e.quotes.push({d:ch.to,revs:[]})}e.dist=ch.to;e.distReason=ch.why;log("Kavita Iyer","approved distributor change on "+e.project);render();toast("Reassigned. Both distributors' records are kept.")},
+    if(!e.rfq.includes(ch.to)){e.rfq.push(ch.to);e.quotes.push({d:ch.to,revs:[]})}e.dist=ch.to;e.distReason=ch.why;notify(e,"change",`Kavita Iyer approved the change to ${DI(ch.to).name} on ${e.project}`);log("Kavita Iyer","approved distributor change on "+e.project);render();toast("Reassigned. Both distributors' records are kept.")},
   markLost(el){const e=EN(el.dataset.e);e.lost=$("#lost-"+e.id).value;log("Rohit Sharma",`marked ${e.project} as lost: ${e.lost}`);render()},
+  smBack(){S.ui.smd=null;render()},
+  readAll(){myNotes().forEach(n=>n.read=true);render()},
+  dmBack(){S.ui.dmd=null;render()},
   saveSalesEnq(){const n=val("m-n"),l=val("m-l");if(!n||!l){toast("Add a project name and location.");return}
     const dup=findDup(n,l);if(dup){toast(`Already in the pipeline: ${dup.project} (${dup.id}).`);return}
     const e=newEnq({project:n,location:l,client:val("m-c"),estKg:+val("m-k")||3000,source:val("m-src"),channel:val("m-src")==="Direct sales"?"Sales":val("m-src")==="Website"?"Website form":"Event desk",eventId:val("m-ev")||null,rep:"Rohit Sharma"});
-    log("Rohit Sharma","added "+n+" to the pipeline");S.ui.modal=null;S.ui.sid=e.id;S.ui.src="All";render();toast(`${e.id} added. Register it to start protection.`)},
+    log("Rohit Sharma","added "+n+" to the pipeline");S.ui.modal=null;S.ui.sid=e.id;if(S.ui.sview==="phone")S.ui.smd=e.id;S.ui.src="All";render();toast(`${e.id} added. Register it to start protection.`)},
   /* distributor */
   quote(el){const e=EN(el.dataset.e),d=S.ui.did;let q=e.quotes.find(x=>x.d===d);if(!q){q={d,revs:[]};e.quotes.push(q)}
     const r={kg:+val("qk"),rate:+val("qr"),valid:+val("qv")||7};if(!(r.kg>0&&r.rate>0)){toast("Enter quantity and rate.");return}
-    q.revs.push(r);log(DI(d).name,`quoted ₹${r.rate}/kg on ${e.project} (revision ${q.revs.length})`);render();
+    q.revs.push(r);notify(e,"quote",`${DI(d).name} ${q.revs.length>1?"revised its quotation":"sent a quotation"} on ${e.project}: ₹${fmt(r.rate)}/kg`);log(DI(d).name,`quoted ₹${r.rate}/kg on ${e.project} (revision ${q.revs.length})`);render();
     toast(r.rate<870||r.rate>950?"Submitted. Rate is outside the price band, so INDIGO will approve it.":q.revs.length>1?`Revision ${q.revs.length} submitted`:"Quotation submitted")},
-  order(el){const e=EN(el.dataset.e);const kg=+val("pk");if(!(kg>0)){toast("Enter the ordered quantity.");return}e.order={po:val("po"),kg};log(DI(e.dist).name,`recorded PO for ${mt(kg)} on ${e.project}`);render()},
+  order(el){const e=EN(el.dataset.e);const kg=+val("pk");if(!(kg>0)){toast("Enter the ordered quantity.");return}e.order={po:val("po"),kg};notify(e,"order",`${DI(e.dist).name} recorded PO ${e.order.po} on ${e.project}, ${mt(kg)}`);log(DI(e.dist).name,`recorded PO for ${mt(kg)} on ${e.project}`);render()},
   dispatch(el){const e=EN(el.dataset.e);const kg=Math.min(+val("dk")||0,e.order.kg-disp(e));if(!(kg>0)){toast("Enter a quantity to dispatch.");return}
     const pre=DI(e.dist).name.split(" ").map(w=>w[0]).join("").slice(0,3).toUpperCase();
     e.dispatches.push({kg,inv:`${pre}/INV/${4471+D().enq.reduce((a,x)=>a+x.dispatches.length,0)}`,ok:false,proof:false});log(DI(e.dist).name,`dispatched ${mt(kg)} for ${e.project}`);render()},
-  deliver(el){const e=EN(el.dataset.e),k=+el.dataset.i,x=e.dispatches[k];const pf=$("#pf-"+k);x.ok=true;x.proof=!!(pf&&pf.checked);
+  deliver(el){const e=EN(el.dataset.e),k=+el.dataset.i,x=e.dispatches[k];const pf=$("#pf-"+k);x.ok=true;x.proof=!!(pf&&pf.checked);notify(e,"delivery",done(e)?`${DI(e.dist).name} confirmed full delivery on ${e.project}. Partner points go to admin.`:`${DI(e.dist).name} delivered ${mt(x.kg)} on ${e.project}`);
     log(DI(e.dist).name,`confirmed delivery of ${mt(x.kg)} on ${e.project}${x.proof?", challan uploaded":""}`);render();
     toast(done(e)?(e.contrib.some(c=>c.pid!=="sales"&&c.status==="Approved")?"Fully supplied. Partner points are ready for approval.":"Fully supplied."):"Delivery confirmed")},
   saveDistRefer(){const n=val("m-n"),l=val("m-l");if(!n||!l){toast("Add a project name and location.");return}
     const d=S.ui.did;const e=newEnq({project:n,location:l,client:val("m-c"),estKg:+val("m-k")||3000,source:"Distributor referral",channel:"Distributor",byDist:d,rep:repFor(l),validated:false});
-    log(DI(d).name,"referred "+n);S.ui.modal=null;S.ui.dsel=e.id;render();toast(`Sent to INDIGO as ${e.id}`)},
+    log(DI(d).name,"referred "+n);S.ui.modal=null;S.ui.dsel=e.id;if(S.ui.dview==="phone")S.ui.dmd=e.id;render();toast(`Sent to INDIGO as ${e.id}`)},
   /* admin */
   validate(el){const e=EN(el.dataset.e);e.estKg=+val("est-"+e.id)||e.estKg;e.rep=val("rep-"+e.id)||e.rep;e.validated=true;
     e.contrib.forEach(c=>{if(e.by&&c.pid===e.by&&c.type==="intro")c.status="Approved"});
     if(e.byDist&&!e.rfq.length){}
-    log("Neha",`validated ${e.project} and routed it to ${e.rep}`);S.ui.sid=e.id;render();toast(`Validated and routed to ${e.rep}`)},
+    notify(e,"lead",`New lead assigned to you: ${e.project}${e.by?", from "+P(e.by).name:e.byDist?", referred by "+DI(e.byDist).name:""}`);log("Neha",`validated ${e.project} and routed it to ${e.rep}`);S.ui.sid=e.id;render();toast(`Validated and routed to ${e.rep}`)},
   markDup(el){const e=EN(el.dataset.e),t=EN(el.dataset.t);e.rejected="Duplicate of "+t.id;
     t.contrib.push(C(e.by,"tech","Submitted as a new enquiry on "+e.created+"; matched to the existing project","Pending"));
-    log("Neha",`merged ${e.id} into ${t.project} as a contribution claim`);render();toast("Merged. The partner's help is now a claim to review.")},
+    notify(t,"claim",`${P(e.by).name} recorded a contribution on ${t.project}. Admin is reviewing it.`);log("Neha",`merged ${e.id} into ${t.project} as a contribution claim`);render();toast("Merged. The partner's help is now a claim to review.")},
   rejectEnq(el){const e=EN(el.dataset.e);e.rejected="Not a valid enquiry";log("Neha","rejected "+e.id);render()},
   approveC(el){setC(el,"Approved")},
   evidC(el){setC(el,"Evidence requested")},
   rejectC(el){setC(el,"Rejected")},
   maker(el){const e=EN(el.dataset.e);e.contrib.forEach(c=>{if(c.pid!=="sales"&&c.status==="Approved"&&!c.reward){c.override=pts(e,c);c.reward="submitted"}});log("Neha","submitted points on "+e.project+" for approval");render()},
-  checker(el){const e=EN(el.dataset.e);e.contrib.forEach(c=>{if(c.reward==="submitted"){const v=pts(e,c);c.pts=v;c.reward="credited";P(c.pid).points+=v}});log("Vikram","approved and credited points on "+e.project);render();toast("Points credited to partner ledgers")},
+  checker(el){const e=EN(el.dataset.e);e.contrib.forEach(c=>{if(c.reward==="submitted"){const v=pts(e,c);c.pts=v;c.reward="credited";P(c.pid).points+=v}});notify(e,"points",`Partner points credited on ${e.project}`);log("Vikram","approved and credited points on "+e.project);render();toast("Points credited to partner ledgers")},
   invite(el){const p=P(el.dataset.p);p.status="Invited";const ch=val("ch");p.touches.push({ev:"Invitation sent",when:today(),role:ch,kind:"Invitation"});log("Rohit Sharma",`invited ${p.name} via ${ch}`);render();toast(`Invitation sent. In the Partner screen, choose ${p.name}.`)},
   savePartner(){const n=val("m-n");if(!n){toast("Add a name.");return}const t=val("m-t");const ev=val("m-ev")||null;const id="P"+(D().partners.length+1)+"x"+Date.now()%1000;
     D().partners.push({id,name:n,type:t,cat:(PTYPES.find(x=>x[0]===t)||["","consultant"])[1],company:val("m-co")||"—",city:val("m-city")||"Mumbai",mobile:val("m-mob"),status:"Prospect",code:null,points:0,redeemed:0,baseKg:0,acq:ev,lastEv:ev,
@@ -1175,6 +1312,12 @@ document.addEventListener("click",ev=>{
   if(x=t.closest("[data-src]")){S.ui.src=x.dataset.src;S.ui.pcat="All";render();return}
   if(x=t.closest("[data-pcat]")){S.ui.pcat=x.dataset.pcat;render();return}
   if(x=t.closest("[data-dsel]")){S.ui.dsel=x.dataset.dsel;render();return}
+  if(x=t.closest("[data-note]")){const n=myNotes().find(z=>z.id===x.dataset.note);if(n){n.read=true;if(EN(n.eid)&&EN(n.eid).validated){S.ui.src="All";S.ui.sid=n.eid;if(S.ui.sview==="phone")S.ui.smd=n.eid}}render();const b=$(".pbody");if(b)b.scrollTop=0;return}
+  if(x=t.closest("[data-view]")){const [k,v]=x.dataset.view.split("|");S.ui[k]=v;render();return}
+  if(x=t.closest("[data-sm]")){S.ui.sm=x.dataset.sm;S.ui.smd=null;render();return}
+  if(x=t.closest("[data-smd]")){S.ui.smd=x.dataset.smd;S.ui.sid=x.dataset.smd;render();const b=$(".pbody");if(b)b.scrollTop=0;return}
+  if(x=t.closest("[data-dm]")){S.ui.dm=x.dataset.dm;S.ui.dmd=null;render();return}
+  if(x=t.closest("[data-dmd]")){S.ui.dmd=x.dataset.dmd;S.ui.dsel=x.dataset.dmd;render();const b=$(".pbody");if(b)b.scrollTop=0;return}
   if(x=t.closest("[data-psel]")){S.ui.psel=x.dataset.psel;render();return}
   if(x=t.closest("[data-pf]")){S.ui.pf=x.dataset.pf;render();return}
   if(x=t.closest("[data-evsel]")){S.ui.evsel=x.dataset.evsel;render();return}
@@ -1183,7 +1326,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&S.ui.modal){S.ui.modal=null;render()}});
 document.addEventListener("change",ev=>{
   const t=ev.target;
-  if(t.dataset.pick){S.ui[t.dataset.pick]=t.value;if(t.dataset.pick==="pid"){Object.assign(S.ui,{form:false,sheet:null,pe:null,ptab:"home"})}if(t.dataset.pick==="did")S.ui.dsel=null;render();return}
+  if(t.dataset.pick){S.ui[t.dataset.pick]=t.value;if(t.dataset.pick==="pid"){Object.assign(S.ui,{form:false,sheet:null,pe:null,ptab:"home"})}if(t.dataset.pick==="did"){S.ui.dsel=null;S.ui.dmd=null}render();return}
   if(t.dataset.cfg){const k=t.dataset.cfg,v=+t.value;if(isNaN(v))return;if(k==="w"||k==="dw")D().cfg[k][t.dataset.sub]=v;else D().cfg[k]=v;log("Neha",`changed rule ${t.dataset.sub||k} to ${v}`);render();return}
   if(t.dataset.alloc){const [id,i]=t.dataset.alloc.split("|");const e=EN(id),c=e.contrib[+i];const v=Math.max(0,Math.round(+t.value||0));c.override=v;log("Neha",`set ${cname(c)}'s points on ${e.project} to ${fmt(v)} by hand (rule ${fmt(rulePts(e,c))})`);render()}
 });
